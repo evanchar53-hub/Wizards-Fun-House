@@ -1,0 +1,332 @@
+<!-- ... existing code ... -->
+        // Client phone state
+        this.myClientId = '';
+        this.myProfile = { name: '', avatar: '🧙‍♂️' };
+        this.timer = null;
+        this._connectTimeout = null;
+        this._joinRetryTimer = null;
+        this._hostSyncHeartbeat = null;
+        this._lastPhoneViews = {};
+        this._bc = null;
+        this._httpsPollTimer = null;
+
+        // Check if phone opened via QR code URL (?room=1234) or has an active mobile session
+        const params = new URLSearchParams(window.location.search);
+        const qrRoom = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
+        let savedSession = null;
+        try { savedSession = JSON.parse(sessionStorage.getItem('wfh_phone_session') || 'null'); } catch (e) {}
+
+        if (qrRoom.length === 4) {
+          this.renderPhoneJoinScreen(qrRoom);
+        } else if (savedSession && savedSession.roomCode && savedSession.clientId && savedSession.name) {
+          this.resumeClientSession(savedSession);
+        } else {
+          this.renderFunHouseLobby();
+        }
+      }
+<!-- ... existing code ... -->
+      destroyNetwork() {
+        if (this.timer) { clearInterval(this.timer); clearTimeout(this.timer); this.timer = null; }
+        if (this._connectTimeout) { clearTimeout(this._connectTimeout); this._connectTimeout = null; }
+        if (this._joinRetryTimer) { clearInterval(this._joinRetryTimer); this._joinRetryTimer = null; }
+        if (this._hostSyncHeartbeat) { clearInterval(this._hostSyncHeartbeat); this._hostSyncHeartbeat = null; }
+        if (this._bc) {
+          try { this._bc.close(); } catch (e) {}
+          this._bc = null;
+        }
+        if (this._httpsPollTimer) {
+          clearInterval(this._httpsPollTimer);
+          this._httpsPollTimer = null;
+        }
+        if (Array.isArray(this.mqttClients)) {
+          this.mqttClients.forEach(c => {
+            try { c.end(true); } catch (e) {}
+          });
+        }
+        this.mqttClients = [];
+        this.deviceEndpoints = {};
+        this._lastPhoneViews = {};
+        this.seenMsgIds.clear();
+        this.netMode = 'hub';
+        this.roomCode = '';
+        this.matchActive = false;
+        this.gameState = null;
+        this.updateHeaderState();
+      }
+
+      goHome() {
+        sfx.click();
+        try { sessionStorage.removeItem('wfh_phone_session'); } catch (e) {}
+        if (this.netMode === 'host') {
+          this.broadcastAll({ type: 'ROOM_CLOSED', reason: 'Host returned to the Fun House.' });
+        }
+        this.destroyNetwork();
+        this.setWizardLine('Welcome back to The Wizards Madness Fun House of Games! Pick any attraction to play.');
+        this.renderFunHouseLobby();
+      }
+<!-- ... existing code ... -->
+      sendToPeer(clientId, payload) {
+        if (payload && payload.type === 'PHONE_VIEW') {
+          this._lastPhoneViews[clientId] = payload;
+        }
+        const packet = {
+          msgId: 'h_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+          toClient: clientId,
+          payload
+        };
+        if (this._bc) {
+          try { this._bc.postMessage(packet); } catch (e) {}
+        }
+        if (this.roomCode) {
+          this.publishHttpsRelay(`${this.roomCode}_clients`, packet);
+        }
+        if (this.roomCode && Array.isArray(this.mqttClients)) {
+          const raw = JSON.stringify(packet);
+          this.mqttClients.forEach(c => {
+            if (c && c.connected) {
+              try { c.publish(`wizardsfunhouse/v1/${this.roomCode}/clients`, raw); } catch (e) {}
+            }
+          });
+        }
+      }
+
+      startHostSyncHeartbeat() {
+        if (this._hostSyncHeartbeat) clearInterval(this._hostSyncHeartbeat);
+        this._hostSyncHeartbeat = setInterval(() => {
+          if (this.netMode !== 'host' || !this.matchActive) return;
+          Object.entries(this._lastPhoneViews).forEach(([cid, viewPayload]) => {
+            if (viewPayload) this.sendToPeer(cid, viewPayload);
+          });
+        }, 2500);
+      }
+<!-- ... existing code ... -->
+          let name = String(msg.name || 'Player').trim().slice(0, 14) || 'Player';
+          const taken = new Set(this.players.filter(p => p.clientId !== clientId).map(p => p.name.toLowerCase()));
+          if (taken.has(name.toLowerCase())) name = `${name} 2`;
+          const avatar = AVATARS.includes(msg.avatar) ? msg.avatar : AVATARS[this.players.length % AVATARS.length];
+          const pid = 'dev_' + clientId;
+
+          const alreadyConnected = this.players.some(p => p.clientId === clientId);
+          this.players = this.players.filter(p => p.clientId !== clientId);
+          this.players.push({
+            id: pid,
+            clientId,
+            name,
+            avatar,
+            isBot: false,
+            team: this.players.length % 2
+          });
+
+          if (!alreadyConnected) {
+            sfx.sparkle();
+            this.toast(`${avatar} ${name} linked their phone!`, 'bg-emerald-600 border-emerald-400');
+          }
+          this.sendToPeer(clientId, {
+            type: 'JOIN_OK',
+            playerId: pid,
+            roomCode: this.roomCode,
+            gameTitle: meta.title,
+            profile: { name, avatar }
+          });
+          this.broadcastLobbyState();
+          this.renderHostQRWaitingRoom('ready');
+        }
+<!-- ... existing code ... -->
+        const clientCid = 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        this.startClientConnection(code, clientCid, name, avatar, false);
+      }
+
+      resumeClientSession(saved) {
+        this.destroyNetwork();
+        this.netMode = 'client';
+        this.roomCode = saved.roomCode;
+        this.myClientId = saved.clientId;
+        this.myProfile = { name: saved.name, avatar: saved.avatar || '🧙‍♂️' };
+        this.updateHeaderState();
+        this.renderPhoneWaitingCard(`Reconnecting to Room ${saved.roomCode}...`, 'Restoring your phone controller...');
+        this.startClientConnection(saved.roomCode, saved.clientId, saved.name, saved.avatar || '🧙‍♂️', true);
+      }
+
+      startClientConnection(code, clientCid, name, avatar, isResume = false) {
+        this.netMode = 'client';
+        this.roomCode = code;
+        this.myClientId = clientCid;
+        this.myProfile = { name, avatar };
+        this.updateHeaderState();
+        let joinedAck = isResume;
+
+        if (!isResume) {
+          this._connectTimeout = setTimeout(() => {
+            if (!joinedAck && this.netMode === 'client') {
+              sfx.buzzer();
+              this.toast(`No active Host found for Room ${code}. Check the 4 digits on the main screen!`, 'bg-rose-600 border-rose-400');
+              this.destroyNetwork();
+              this.renderPhoneJoinScreen(code);
+            }
+          }, 10000);
+        }
+
+        this.setupLocalChannel(code, false);
+        this.startHttpsRelay(`${code}_clients`, (env) => {
+          if (this.netMode === 'client' && (env.toClient === clientCid || env.toClient === 'ALL') && env.payload) {
+            if (env.payload.type === 'JOIN_OK' || env.payload.type === 'JOIN_ERR' || env.payload.type === 'PHONE_VIEW') {
+              joinedAck = true;
+              if (this._connectTimeout) { clearTimeout(this._connectTimeout); this._connectTimeout = null; }
+              if (this._joinRetryTimer) { clearInterval(this._joinRetryTimer); this._joinRetryTimer = null; }
+            }
+            this.handleClientMessage(env.payload);
+          }
+        });
+        const initialJoinPacket = {
+          msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+          fromClient: clientCid,
+          payload: { type: 'JOIN', name, avatar }
+        };
+        this.publishHttpsRelay(`${code}_host`, initialJoinPacket);
+        if (this._bc) {
+          try {
+            this._bc.postMessage(initialJoinPacket);
+          } catch (e) {}
+        }
+
+        this.connectAllBrokers(
+          (client) => {
+            const inTopic = `wizardsfunhouse/v1/${code}/clients`;
+            const outTopic = `wizardsfunhouse/v1/${code}/host`;
+
+            client.subscribe(inTopic, () => {
+              const sendJoinPacket = () => {
+                if (joinedAck || this.netMode !== 'client') return;
+                const packet = {
+                  msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+                  fromClient: clientCid,
+                  payload: { type: 'JOIN', name, avatar }
+                };
+                try { client.publish(outTopic, JSON.stringify(packet)); } catch (e) {}
+              };
+
+              sendJoinPacket();
+              if (!this._joinRetryTimer && !isResume) {
+                this._joinRetryTimer = setInterval(() => {
+                  if (joinedAck || this.netMode !== 'client') {
+                    clearInterval(this._joinRetryTimer);
+                    this._joinRetryTimer = null;
+                  } else {
+                    const retryPacket = {
+                      msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+                      fromClient: clientCid,
+                      payload: { type: 'JOIN', name, avatar }
+                    };
+                    this.publishHttpsRelay(`${code}_host`, retryPacket);
+                    this.mqttClients.forEach(c => {
+                      if (c && c.connected) {
+                        try { c.publish(outTopic, JSON.stringify(retryPacket)); } catch (e) {}
+                      }
+                    });
+                  }
+                }, 1400);
+              }
+            });
+
+            client.on('message', (topic, message) => {
+              if (topic !== inTopic || this.netMode !== 'client') return;
+              try {
+                const env = JSON.parse(message.toString());
+                if (!env || typeof env !== 'object' || this.isDuplicateMessage(env.msgId)) return;
+                if ((env.toClient === clientCid || env.toClient === 'ALL') && env.payload) {
+                  if (env.payload.type === 'JOIN_OK' || env.payload.type === 'JOIN_ERR' || env.payload.type === 'PHONE_VIEW') {
+                    joinedAck = true;
+                    if (this._connectTimeout) { clearTimeout(this._connectTimeout); this._connectTimeout = null; }
+                    if (this._joinRetryTimer) { clearInterval(this._joinRetryTimer); this._joinRetryTimer = null; }
+                  }
+                  this.handleClientMessage(env.payload);
+                }
+              } catch (e) {}
+            });
+          },
+          () => {}
+        );
+      }
+<!-- ... existing code ... -->
+        if (msg.type === 'JOIN_ERR') {
+          sfx.buzzer();
+          try { sessionStorage.removeItem('wfh_phone_session'); } catch (e) {}
+          this.toast(msg.reason, 'bg-rose-600 border-rose-400');
+          this.destroyNetwork();
+          this.renderPhoneJoinScreen(this.roomCode);
+          return;
+        }
+        if (msg.type === 'JOIN_OK') {
+          sfx.fanfare();
+          this.myProfile = msg.profile;
+          try {
+            sessionStorage.setItem('wfh_phone_session', JSON.stringify({
+              roomCode: this.roomCode,
+              clientId: this.myClientId,
+              name: msg.profile.name,
+              avatar: msg.profile.avatar
+            }));
+          } catch (e) {}
+          this.setWizardLine(`Connected to Room ${this.roomCode} (${msg.gameTitle})! Keep your eyes on the main screen!`);
+          this.renderPhoneWaitingCard(`Linked to ${msg.gameTitle}!`, 'Waiting for the Host to start the match...');
+          return;
+        }
+        if (msg.type === 'LOBBY_SYNC') {
+          if (!this.matchActive) {
+            this.renderPhoneWaitingCard(
+              `Room ${msg.roomCode} • ${msg.gameTitle}`,
+              `${msg.players.length} player${msg.players.length === 1 ? '' : 's'} ready in the lobby!`
+            );
+          }
+          return;
+        }
+        if (msg.type === 'ROOM_CLOSED') {
+          sfx.buzzer();
+          try { sessionStorage.removeItem('wfh_phone_session'); } catch (e) {}
+          this.toast(msg.reason || 'Room closed.', 'bg-rose-600 border-rose-400');
+          this.destroyNetwork();
+          this.renderFunHouseLobby();
+          return;
+        }
+        if (msg.type === 'PHONE_VIEW') {
+          const sig = JSON.stringify(msg);
+          if (this._lastRenderedViewSig === sig && this.matchActive) return;
+          this._lastRenderedViewSig = sig;
+          this.matchActive = true;
+          this.renderPhoneControllerView(msg);
+          return;
+        }
+        if (msg.type === 'MATCH_OVER') {
+          this._lastRenderedViewSig = '';
+          this.matchActive = false;
+          sfx.fanfare();
+          confetti.launch(110);
+          this.renderPhoneWaitingCard(`🏆 ${msg.headline}`, msg.subtext);
+        }
+<!-- ... existing code ... -->
+      launchSelectedAttraction() {
+        const meta = ATTRACTIONS.find(a => a.id === this.selectedGameId);
+        if (!meta || this.players.length < meta.minPlayers) return;
+
+        sfx.fanfare();
+        this.matchActive = true;
+        this._lastPhoneViews = {};
+        this.startHostSyncHeartbeat();
+        this.setWizardLine(`${meta.title} has begun! Look at your personal phones for your private controls!`);
+
+        if (this.selectedGameId === 'tictactoe') this.startTicTacToe();
+        else if (this.selectedGameId === 'chess') this.startChess();
+        else if (this.selectedGameId === 'battleship') this.startBattleship();
+        else if (this.selectedGameId === 'uno') this.startColorClash();
+        else if (this.selectedGameId === 'trivia') this.startTriviaMadness();
+        else if (this.selectedGameId === 'partybox') this.startPartyBox100();
+      }
+<!-- ... existing code ... -->
+      concludeMatch(headline, subtext) {
+        this.matchActive = false;
+        this._lastPhoneViews = {};
+        if (this._hostSyncHeartbeat) { clearInterval(this._hostSyncHeartbeat); this._hostSyncHeartbeat = null; }
+        if (this.timer) { clearInterval(this.timer); clearTimeout(this.timer); this.timer = null; }
+        sfx.fanfare();
+        confetti.launch(130);
+<!-- ... existing code ... -->
