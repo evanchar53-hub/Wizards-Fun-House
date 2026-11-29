@@ -9,15 +9,14 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-void: #090518;
-      --gold: #ffd60a;
-      --magenta: #ff2a85;
-      --cyan: #00e5ff;
-      --emerald: #00f59b;
-      --violet: #8b5cf6;
+      --gold-magic: #ffd60a;
+      --arcane-pink: #ff2a85;
+      --arcane-cyan: #00e5ff;
+      --arcane-emerald: #00f59b;
     }
 
     * {
@@ -33,14 +32,15 @@
       color: #ffffff;
       background-color: var(--bg-void);
       background-image:
-        radial-gradient(circle at 15% 12%, rgba(139, 92, 246, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 85% 18%, rgba(255, 42, 133, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 50% 92%, rgba(0, 229, 255, 0.18) 0%, transparent 50%);
+        radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.26) 0%, transparent 45%),
+        radial-gradient(circle at 82% 18%, rgba(255, 42, 133, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(0, 229, 255, 0.20) 0%, transparent 50%);
       overflow-x: hidden;
     }
 
     .font-wizard {
       font-family: 'Cinzel Decorative', Georgia, serif;
+      letter-spacing: 0.03em;
     }
 
     .font-arcade {
@@ -48,7 +48,7 @@
       letter-spacing: 0.02em;
     }
 
-    .arcane-grid {
+    .funhouse-grid {
       background-size: 46px 46px;
       background-image:
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
@@ -56,16 +56,16 @@
     }
 
     .card-arcane {
-      background: linear-gradient(160deg, rgba(29, 19, 66, 0.93), rgba(14, 9, 36, 0.96));
-      border: 2px solid rgba(167, 139, 250, 0.24);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      background: linear-gradient(160deg, rgba(29, 18, 66, 0.93), rgba(14, 9, 36, 0.97));
+      border: 2px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(12px);
     }
 
     .btn-magic {
       font-family: 'Fredoka', cursive, sans-serif;
       transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.48);
       user-select: none;
     }
     .btn-magic:hover:not(:disabled) {
@@ -74,10 +74,10 @@
     }
     .btn-magic:active:not(:disabled) {
       transform: translateY(3px);
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.48);
     }
     .btn-magic:disabled {
-      opacity: 0.45;
+      opacity: 0.46;
       cursor: not-allowed;
     }
 
@@ -91,7 +91,7 @@
       0% { opacity: 0; transform: scale(0.9) translateY(10px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .animate-pop { animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-pop { animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     @keyframes pulseGold {
       0%, 100% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0.6); }
@@ -99,63 +99,38 @@
     }
     .pulse-gold { animation: pulseGold 2s infinite; }
 
-    #qr-code-box img, #qr-code-box canvas {
-      margin: 0 auto;
-      border-radius: 12px;
-      display: block;
-    }
-
-    .uno-card {
-      aspect-ratio: 2.3 / 3.4;
-      border-radius: 12px;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-      user-select: none;
-    }
-    .uno-card.playable { cursor: pointer; }
-    .uno-card.playable:hover {
-      transform: translateY(-10px) scale(1.05);
-      box-shadow: 0 14px 22px rgba(0, 0, 0, 0.6), 0 0 0 3px #facc15;
-    }
-    .uno-card.unplayable {
-      filter: brightness(0.6) saturate(0.75);
-      cursor: not-allowed;
+    /* Chess & Battleship Specific Helpers */
+    .piece-svg {
+      width: 82%;
+      height: 82%;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+      pointer-events: none;
     }
 
     .sea-cell {
       aspect-ratio: 1 / 1;
       border: 1px solid rgba(56, 189, 248, 0.25);
-      background-color: rgba(8, 30, 54, 0.68);
-      position: relative;
-    }
-    .sea-cell.targetable:hover {
-      background-color: rgba(6, 182, 212, 0.35);
-      border-color: #22d3ee;
-      cursor: crosshair;
+      background-color: rgba(8, 30, 54, 0.72);
     }
 
-    canvas { touch-action: none; }
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 999px; }
     ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 999px; }
   </style>
 </head>
-<body class="arcane-grid flex flex-col min-h-screen">
+<body class="funhouse-grid flex flex-col min-h-screen">
 
   <!-- Confetti Canvas -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
-  <!-- Toast Banner -->
+  <!-- Toast Notification Banner -->
   <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 px-4 w-full max-w-md"></div>
 
-  <!-- Top Wizard Broadcast Header -->
+  <!-- Top Wizard's Fun House Header -->
   <header class="w-full border-b border-purple-400/20 bg-[#0d0722]/90 backdrop-blur-md sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <button onclick="hub.goHome()" class="flex items-center gap-2.5 text-left group">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-fuchsia-500 to-indigo-600 flex items-center justify-center text-2xl shadow-lg group-hover:rotate-6 transition-transform">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-fuchsia-500 to-indigo-600 flex items-center justify-center text-2xl shadow-lg group-hover:rotate-6 transition-transform">
           🧙‍♂️
         </div>
         <div>
@@ -163,19 +138,20 @@
             The Wizards Madness
           </div>
           <div class="text-[10px] sm:text-xs font-extrabold text-purple-300 tracking-wider uppercase">
-            Fun House of Games
+            Fun House of Games <span class="text-emerald-300">• v4.0</span>
           </div>
         </div>
       </button>
 
-      <!-- Active Room Code Pill -->
-      <div id="header-room-pill" class="hidden items-center gap-2 bg-yellow-400/15 border border-yellow-400/40 px-3 py-1 rounded-full">
+      <!-- Active Room Pill -->
+      <div id="header-room-badge" class="hidden items-center gap-2 bg-white/10 border border-yellow-400/40 px-3 py-1 rounded-full">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span id="header-room-text" class="font-arcade text-xs sm:text-sm font-bold text-yellow-300">CODE: 0000</span>
+        <span id="header-room-text" class="font-arcade text-xs sm:text-sm font-bold text-yellow-300">ROOM: 0000</span>
       </div>
 
+      <!-- Controls -->
       <div class="flex items-center gap-2">
-        <button id="btn-leave-hub" onclick="hub.goHome()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-600 border border-rose-400/40 text-xs sm:text-sm font-bold text-white items-center gap-1">
+        <button id="btn-exit-room" onclick="hub.goHome()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-600 border border-rose-400/40 text-xs sm:text-sm font-bold text-white items-center gap-1">
           <span>🏰</span> <span>Fun House</span>
         </button>
         <button id="btn-sound" onclick="sfx.toggle()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-base transition" title="Toggle Sound">
@@ -185,10 +161,10 @@
     </div>
   </header>
 
-  <!-- Wizard Host Commentary Strip -->
+  <!-- Grand Wizard Ringmaster Commentary Bar -->
   <section class="max-w-5xl w-full mx-auto px-3 sm:px-6 pt-3">
-    <div class="bg-gradient-to-r from-indigo-950/90 via-purple-950/90 to-indigo-950/90 border border-purple-400/30 rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 shadow-lg">
-      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 flex items-center justify-center text-2xl shrink-0 shadow animate-bob border border-yellow-300/40">
+    <div class="bg-gradient-to-r from-purple-950/90 via-indigo-950/90 to-purple-950/90 border border-fuchsia-400/30 rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 shadow-lg">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 flex items-center justify-center text-2xl shrink-0 shadow animate-bob">
         🔮
       </div>
       <div class="flex-1 min-w-0">
@@ -196,24 +172,24 @@
           GRAND WIZARD MALAKAI
         </span>
         <p id="wizard-line" class="text-xs sm:text-sm md:text-base font-semibold text-white/95 mt-0.5 leading-snug">
-          Step right into The Wizards Madness Fun House of Games! Pick any enchanted arena, scan the QR code on your phones, and let the mayhem begin!
+          Step right up to The Wizards Madness Fun House of Games! Pick an attraction to generate a QR Code &amp; 4-digit room code for every player's phone!
         </p>
       </div>
     </div>
   </section>
 
-  <!-- Main Dynamic Stage -->
+  <!-- Main Stage -->
   <main id="stage" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
-    <!-- Screens dynamically rendered here -->
+    <!-- Dynamic Hub, QR Lobby, Phone Join & Game Views -->
   </main>
 
   <script>
     /**
      * ============================================================================
-     * 1. WEB AUDIO SYNTHESIZER
+     * 1. WEB AUDIO ARCADE & MAGIC SOUND FX
      * ============================================================================
      */
-    class ArcaneAudio {
+    class FunHouseAudio {
       constructor() {
         this.enabled = true;
         this.ctx = null;
@@ -229,9 +205,9 @@
         this.enabled = !this.enabled;
         const btn = document.getElementById('btn-sound');
         if (btn) btn.textContent = this.enabled ? '🔊' : '🔇';
-        if (this.enabled) { this.init(); this.pop(); }
+        if (this.enabled) { this.init(); this.sparkle(); }
       }
-      tone(freq, type = 'triangle', dur = 0.14, gain = 0.15, delay = 0) {
+      tone(freq, type = 'triangle', dur = 0.12, gain = 0.15, delay = 0) {
         if (!this.enabled) return;
         try {
           this.init();
@@ -248,26 +224,24 @@
           osc.stop(this.ctx.currentTime + delay + dur);
         } catch (e) {}
       }
-      pop() { this.tone(560, 'triangle', 0.08, 0.15); }
-      click() { this.tone(410, 'sine', 0.06, 0.12); }
+      pop() { this.tone(540, 'triangle', 0.08, 0.16); }
+      click() { this.tone(390, 'sine', 0.06, 0.12); }
       buzzer() {
-        this.tone(160, 'sawtooth', 0.22, 0.2);
-        this.tone(125, 'sawtooth', 0.28, 0.2, 0.12);
+        this.tone(160, 'sawtooth', 0.22, 0.18);
+        this.tone(125, 'sawtooth', 0.28, 0.18, 0.12);
       }
-      success() {
-        this.tone(523.25, 'triangle', 0.12, 0.16, 0);
-        this.tone(659.25, 'triangle', 0.12, 0.16, 0.08);
-        this.tone(783.99, 'triangle', 0.22, 0.18, 0.16);
+      sparkle() {
+        [587.33, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 'sine', 0.16, 0.12, i * 0.06));
       }
       fanfare() {
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.24, 0.18, i * 0.09));
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.25, 0.18, i * 0.09));
       }
     }
-    const sfx = new ArcaneAudio();
+    const sfx = new FunHouseAudio();
 
     /**
      * ============================================================================
-     * 2. CONFETTI CELEBRATION ENGINE
+     * 2. CONFETTI CELEBRATION
      * ============================================================================
      */
     const confetti = (() => {
@@ -311,214 +285,137 @@
 
     /**
      * ============================================================================
-     * 3. GAME CATALOG & GENERATORS
+     * 3. ATTRACTIONS CATALOG & SHARED ASSETS
      * ============================================================================
      */
-    const AVATARS = ['🧙‍♂️', '🦊', '🐸', '🐙', '🦄', '🐼', '🐯', '🦖', '🤖', '👽', '🐲', '🦉'];
-    const BOT_NAMES = ['MerlinBot', 'HexaAI', 'GlitchWizard', 'RuneBot', 'SparkyAI', 'PotionMaster', 'ArcaneByte'];
-
-    // Cloud WebSocket Pub/Sub Brokers (Zero NAT/Firewall blocking across phones, laptops & Fire TVs)
-    const WS_BROKERS = [
-      'wss://broker.emqx.io:8084/mqtt',
-      'wss://broker.hivemq.com:8884/mqtt'
-    ];
-
-    const FUN_HOUSE_CATALOG = [
+    const ATTRACTIONS = [
       {
         id: 'partybox',
         title: 'PartyBox 100',
-        subtitle: '100 Mini-Games of Bluffing, Trivia, Reflex & Drawing',
+        subtitle: '100 Chaotic Mini-Games',
+        icon: '🎪',
         minPlayers: 2,
         maxPlayers: 8,
-        icon: '🎪',
-        badge: '2–8 Devices',
-        gradient: 'from-pink-500 via-rose-500 to-amber-500'
+        badge: '2–8 Phones',
+        gradient: 'from-pink-500 to-rose-600',
+        desc: 'Bluffing, trivia, speed reflexes, drawing & party voting on everyone’s phones!'
       },
       {
         id: 'trivia',
         title: 'Trivia Madness Live!',
-        subtitle: '5-Round TV Quiz Showdown • 6 Wedges • 125,000+ Questions',
-        minPlayers: 1,
-        maxPlayers: 4,
+        subtitle: '5-Round Studio Quiz',
         icon: '🧠',
-        badge: '1–4 Devices',
-        gradient: 'from-cyan-400 via-blue-500 to-indigo-600'
+        minPlayers: 2,
+        maxPlayers: 4,
+        badge: '2–4 Phones',
+        gradient: 'from-cyan-400 to-blue-600',
+        desc: 'Collect all 6 knowledge wedges across 5 fast-paced TV quiz rounds!'
       },
       {
         id: 'uno',
         title: 'Color Clash 108',
-        subtitle: 'Secret Hand Card Game • Free-For-All & 2v2 Teams',
+        subtitle: '4-Player & 2v2 Card Clash',
+        icon: '🃏',
         minPlayers: 2,
         maxPlayers: 4,
-        icon: '🃏',
-        badge: '2–4 Devices',
-        gradient: 'from-emerald-400 via-teal-500 to-cyan-600'
+        badge: '2–4 Phones • FFA/2v2',
+        gradient: 'from-emerald-400 to-teal-600',
+        desc: 'Hold your secret cards on your phone! Play Free-For-All or 2v2 Teams!'
       },
       {
         id: 'chess',
         title: 'Grandmaster Chess',
-        subtitle: '2-Device Tactical Chess Duel (or vs AI)',
-        minPlayers: 1,
-        maxPlayers: 2,
+        subtitle: 'Tactical Royal Duel',
         icon: '♞',
-        badge: '1–2 Devices',
-        gradient: 'from-amber-400 via-orange-500 to-red-600'
+        minPlayers: 2,
+        maxPlayers: 2,
+        badge: '2 Phones (or vs AI)',
+        gradient: 'from-amber-400 to-orange-600',
+        desc: 'White & Black command moves from their phones while the main screen displays the board!'
       },
       {
         id: 'battleship',
         title: 'Naval Strike Radar',
-        subtitle: 'Private Phone Fleet Deployment & Salvo Warfare',
-        minPlayers: 1,
-        maxPlayers: 2,
+        subtitle: 'Secret Fleet Warfare',
         icon: '⚓',
-        badge: '1–2 Devices',
-        gradient: 'from-sky-400 via-indigo-500 to-purple-600'
+        minPlayers: 2,
+        maxPlayers: 2,
+        badge: '2 Phones (or vs AI)',
+        gradient: 'from-sky-400 to-indigo-600',
+        desc: 'Hide your 5 warships privately on your phone and fire radar salvos at your rival!'
       },
       {
         id: 'tictactoe',
         title: 'Neon Tic-Tac-Toe',
-        subtitle: 'Fast Head-to-Head Phone Buzzer Duel (or vs AI)',
-        minPlayers: 1,
-        maxPlayers: 2,
+        subtitle: 'Lightning Grid Showdown',
         icon: '⚡',
-        badge: '1–2 Devices',
-        gradient: 'from-fuchsia-500 via-purple-600 to-indigo-700'
+        minPlayers: 2,
+        maxPlayers: 2,
+        badge: '2 Phones (or vs AI)',
+        gradient: 'from-purple-500 to-fuchsia-600',
+        desc: 'Fast head-to-head X vs O grid duel controlled directly from both players’ phones!'
       }
     ];
 
-    const PARTYBOX_GAMES = (() => {
-      const list = [];
-      const bluffs = [
-        { t: 'Fibbage: Fake Facts', q: 'In 1998, a town in Alaska elected a _____ as honorary mayor for 20 years.', bots: ['cat named Stubbs', 'vending machine', 'retired Roomba', 'taxidermy moose'] },
-        { t: 'Acronym Chaos', q: 'What does the secret wizard guild "S.N.A.C.K." stand for?', bots: ['Secret Nacho Association of Cool Kids', 'Super Ninjas Attacking Cold Kebabs', 'Society of Nocturnal Angry Cat Keepers'] },
-        { t: 'Worst Excuse Ever', q: 'Why are you 3 hours late to your own wedding?', bots: ['I got stuck in a drive-thru behind a wizard', 'My cat challenged me to an honorable duel', 'I accidentally boarded a flight to Antarctica'] },
-        { t: 'Terrible 1-Star Review', q: 'Write a 1-star review for: GRAVITY', bots: ['1/5: Constantly pulling me down, terrible service.', '1/5: Broke my phone screen, way too clingy.', '1/5: Cannot even float to work, total scam.'] },
-        { t: 'Superpower With a Catch', q: 'You can turn invisible at will, BUT...', bots: ['...you loudly play bagpipes the entire time.', '...only your skeleton turns invisible.', '...you sneeze glitter every three seconds.'] }
-      ];
-      for (let i = 1; i <= 25; i++) {
-        const b = bluffs[(i - 1) % bluffs.length];
-        list.push({ id: i, cat: 'bluff', icon: '🎭', title: i <= 5 ? b.t : `${b.t} #${i}`, rule: 'Submit the funniest lie or answer, then vote on your phones!', prompt: b.q, bots: b.bots });
-      }
-      for (let i = 26; i <= 50; i++) {
-        list.push({ id: i, cat: 'trivia', icon: '🧠', title: `Wizard Trivia Blitz #${i - 25}`, rule: 'Tap the right answer fast on your phone!' });
-      }
-      const skills = [
-        { type: 'stopclock', title: 'Stop the Clock at 5.00s', rule: 'Tap STOP on your phone as close to 5.00s as possible!' },
-        { type: 'mash', title: 'Arcane Button Mash', rule: 'Smash the button on your phone as fast as possible in 5 seconds!' },
-        { type: 'reaction', title: 'Lightning Reflexes', rule: 'Wait for GREEN on your phone, then tap immediately!' },
-        { type: 'slider', title: 'Precision Crystal Slider', rule: 'Slide to the exact hidden target percentage on your phone!' }
-      ];
-      for (let i = 51; i <= 75; i++) {
-        const s = skills[(i - 51) % skills.length];
-        list.push({ id: i, cat: 'reflex', icon: '⚡', title: i <= 54 ? s.title : `${s.title} #${i - 50}`, rule: s.rule, skillType: s.type });
-      }
-      const draws = [
-        'Draw: A Wizard riding a skateboard!',
-        'Draw: An Octopus DJing at a disco!',
-        'Draw: A T-Rex eating a giant taco!',
-        'Draw: Your worst nightmare monster!'
-      ];
-      for (let i = 76; i <= 100; i++) {
-        const d = draws[(i - 76) % draws.length];
-        list.push({ id: i, cat: 'draw', icon: '🎨', title: `Spellbound Sketch #${i - 75}`, rule: 'Draw the prompt on your phone screen, then vote!', prompt: d });
-      }
-      return list;
-    })();
+    const AVATARS = ['🧙‍♂️', '🦊', '🐸', '🐙', '🦄', '🐼', '🐯', '🦖', '🤖', '👽', '🐲', '🦉'];
+    const BOT_NAMES = ['MerlinBot', 'GlitchGoblin', 'ArcaneAI', 'SpellCaster', 'PotionBot', 'CrystalOrb', 'HexDroid'];
 
-    const TRIVIA_CATS = [
-      { id: 'geo', name: 'Geography', bg: 'bg-blue-600', icon: '🌍' },
-      { id: 'ent', name: 'Entertainment', bg: 'bg-pink-500', icon: '🎬' },
-      { id: 'his', name: 'History', bg: 'bg-yellow-500', icon: '🏛️' },
-      { id: 'art', name: 'Art & Lit', bg: 'bg-purple-600', icon: '🎨' },
-      { id: 'sci', name: 'Science', bg: 'bg-green-600', icon: '🔬' },
-      { id: 'spo', name: 'Sports', bg: 'bg-orange-500', icon: '🏆' }
+    const AI_DIFFICULTIES = {
+      easy:   { id: 'easy',   label: 'Easy',   badge: 'bg-emerald-500/25 text-emerald-300 border-emerald-400/40', desc: 'Casual & playful moves' },
+      medium: { id: 'medium', label: 'Medium', badge: 'bg-cyan-500/25 text-cyan-300 border-cyan-400/40',         desc: 'Balanced tactics & wit' },
+      hard:   { id: 'hard',   label: 'Hard',   badge: 'bg-amber-500/25 text-amber-300 border-amber-400/40',      desc: 'Sharp strategy & traps' },
+      expert: { id: 'expert', label: 'Expert', badge: 'bg-rose-500/25 text-rose-300 border-rose-400/40',         desc: 'Unforgiving grandmaster AI' }
+    };
+
+    const CHESS_SYMBOLS = {
+      wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+      bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+    };
+
+    const FLEET_SHIPS = [
+      { id: 'carrier',    name: 'Carrier',    size: 5 },
+      { id: 'battleship', name: 'Battleship', size: 4 },
+      { id: 'cruiser',    name: 'Cruiser',    size: 3 },
+      { id: 'submarine',  name: 'Submarine',  size: 3 },
+      { id: 'destroyer',  name: 'Destroyer',  size: 2 }
     ];
 
-    function generateTriviaQuestion(catId = null) {
-      const cat = catId || TRIVIA_CATS[Math.floor(Math.random() * TRIVIA_CATS.length)].id;
-      const bank = {
-        geo: [
-          ['Canada', 'Ottawa'], ['Australia', 'Canberra'], ['Japan', 'Tokyo'], ['Brazil', 'Brasília'],
-          ['Egypt', 'Cairo'], ['South Korea', 'Seoul'], ['Peru', 'Lima'], ['Norway', 'Oslo'],
-          ['New Zealand', 'Wellington'], ['Switzerland', 'Bern'], ['Iceland', 'Reykjavík'], ['Thailand', 'Bangkok']
-        ],
-        sci: [
-          ['Gold', 'Au'], ['Silver', 'Ag'], ['Iron', 'Fe'], ['Potassium', 'K'],
-          ['Sodium', 'Na'], ['Helium', 'He'], ['Oxygen', 'O'], ['Lead', 'Pb'],
-          ['Mercury', 'Hg'], ['Copper', 'Cu'], ['Neon', 'Ne'], ['Uranium', 'U']
-        ],
-        his: [
-          ['Apollo 11 Moon Landing', '1969'], ['Fall of the Berlin Wall', '1989'],
-          ['First Wright Brothers Flight', '1903'], ['Sinking of the Titanic', '1912'],
-          ['Signing of the Magna Carta', '1215'], ['End of World War II', '1945'],
-          ['Opening of the Eiffel Tower', '1889'], ['Canadian Confederation', '1867']
-        ],
-        ent: [
-          ['Jurassic Park (1993)', 'Steven Spielberg'], ['Inception (2010)', 'Christopher Nolan'],
-          ['Pulp Fiction (1994)', 'Quentin Tarantino'], ['Spirited Away (2001)', 'Hayao Miyazaki'],
-          ['Titanic (1997)', 'James Cameron'], ['Star Wars (1977)', 'George Lucas'],
-          ['Parasite (2019)', 'Bong Joon-ho'], ['Get Out (2017)', 'Jordan Peele']
-        ],
-        art: [
-          ['Mona Lisa', 'Leonardo da Vinci'], ['The Starry Night', 'Vincent van Gogh'],
-          ['Guernica', 'Pablo Picasso'], ['Hamlet', 'William Shakespeare'],
-          ['1984', 'George Orwell'], ['Pride and Prejudice', 'Jane Austen'],
-          ['Frankenstein', 'Mary Shelley'], ['The Great Gatsby', 'F. Scott Fitzgerald']
-        ],
-        spo: [
-          ['Basketball', '5 players'], ['Ice Hockey', '6 players'], ['Soccer', '11 players'],
-          ['Baseball', '9 players'], ['Curling', '4 players'], ['Volleyball', '6 players'],
-          ['Rugby Union', '15 players'], ['Cricket', '11 players']
-        ]
-      };
-
-      const rows = bank[cat];
-      const pick = rows[Math.floor(Math.random() * rows.length)];
-      const distractors = Array.from(new Set(rows.map(r => r[1]).filter(v => v !== pick[1])))
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
-      const opts = [pick[1], ...distractors].sort(() => Math.random() - 0.5);
-
-      const qTemplates = {
-        geo: `What is the official capital city of ${pick[0]}?`,
-        sci: `What is the chemical symbol for ${pick[0]} on the Periodic Table?`,
-        his: `In which year did ${pick[0]} take place?`,
-        ent: `Who directed the acclaimed film ${pick[0]}?`,
-        art: `Who created the famous work "${pick[0]}"?`,
-        spo: `How many active players per side compete in ${pick[0]}?`
-      };
-
-      return {
-        category: cat,
-        q: qTemplates[cat],
-        opts,
-        ans: opts.indexOf(pick[1])
-      };
-    }
+    const UNO_COLORS = ['red', 'yellow', 'green', 'blue'];
+    const UNO_STYLES = {
+      red:    { name: 'Red',    bg: 'bg-gradient-to-br from-rose-500 to-red-700',       pill: 'bg-red-600 text-white' },
+      yellow: { name: 'Yellow', bg: 'bg-gradient-to-br from-amber-300 to-yellow-500',   pill: 'bg-yellow-400 text-slate-950' },
+      green:  { name: 'Green',  bg: 'bg-gradient-to-br from-emerald-400 to-green-700',  pill: 'bg-emerald-600 text-white' },
+      blue:   { name: 'Blue',   bg: 'bg-gradient-to-br from-sky-400 to-blue-700',       pill: 'bg-blue-600 text-white' },
+      wild:   { name: 'Wild',   bg: 'bg-gradient-to-br from-fuchsia-500 via-amber-400 to-cyan-500', pill: 'bg-slate-900 text-yellow-300' }
+    };
 
     /**
      * ============================================================================
-     * 4. CENTRAL WIZARD FUN HOUSE HUB + UNIVERSAL QR & 4-DIGIT ROOM ENGINE
+     * 4. CENTRAL FUN HOUSE HUB + QR CODE & 4-DIGIT NUMERIC ROOM NETWORKING
+     *    Triple-Redundancy: Pure HTTPS Port-443 Relay + Dual Cloud WebSockets + BroadcastChannel
      * ============================================================================
      */
     class WizardsFunHouseHub {
       constructor() {
         this.netMode = 'hub'; // 'hub' | 'host' | 'client'
         this.mqttClients = [];
-        this.seenMsgIds = new Set();
-        this.roomCode = '';
+        this.roomCode = ''; // 4-digit numeric code e.g. "4829"
         this.selectedGameId = null;
-        this.deviceEndpoints = {};
-        this.players = [];
         this.aiDifficulty = 'medium'; // 'easy' | 'medium' | 'hard' | 'expert'
-        this.session = null;
-        this.activeTimer = null;
+        this.players = [];  // { id, clientId, name, avatar, isBot, difficulty, team }
+        this.deviceEndpoints = {}; // clientId -> { id, open }
+        this.seenMsgIds = new Set();
+        this.matchActive = false;
+        this.gameState = null;
 
-        this._clientCid = '';
-        this._clientProfile = { name: '', avatar: '🧙‍♂️' };
+        // Client phone state
+        this.myClientId = '';
+        this.myProfile = { name: '', avatar: '🧙‍♂️' };
+        this.timer = null;
         this._connectTimeout = null;
         this._joinRetryTimer = null;
         this._bc = null;
+        this._httpsPollTimer = null;
 
         // Check if phone opened via QR code URL (?room=1234)
         const params = new URLSearchParams(window.location.search);
@@ -530,264 +427,300 @@
         }
       }
 
+      setWizardLine(text) {
+        const el = document.getElementById('wizard-line');
+        if (el) el.textContent = text;
+      }
+
       updateHeaderState() {
-        const pill = document.getElementById('header-room-pill');
-        const pillText = document.getElementById('header-room-text');
-        const leaveBtn = document.getElementById('btn-leave-hub');
-        if (!pill || !pillText || !leaveBtn) return;
+        const badge = document.getElementById('header-room-badge');
+        const txt = document.getElementById('header-room-text');
+        const exitBtn = document.getElementById('btn-exit-room');
+        if (!badge || !txt || !exitBtn) return;
 
         if (this.netMode === 'host' || this.netMode === 'client') {
-          pill.classList.remove('hidden');
-          pill.classList.add('flex');
-          pillText.textContent = `ROOM: ${this.roomCode}`;
-          leaveBtn.classList.remove('hidden');
-          leaveBtn.classList.add('flex');
+          badge.classList.remove('hidden');
+          badge.classList.add('flex');
+          txt.textContent = `ROOM: ${this.roomCode}`;
+          exitBtn.classList.remove('hidden');
+          exitBtn.classList.add('flex');
         } else {
-          pill.classList.add('hidden');
-          pill.classList.remove('flex');
-          leaveBtn.classList.add('hidden');
-          leaveBtn.classList.remove('flex');
+          badge.classList.add('hidden');
+          badge.classList.remove('flex');
+          exitBtn.classList.add('hidden');
+          exitBtn.classList.remove('flex');
         }
       }
 
       destroyNetwork() {
-        this.clearTimers();
-        if (this._connectTimeout) {
-          clearTimeout(this._connectTimeout);
-          this._connectTimeout = null;
-        }
-        if (this._joinRetryTimer) {
-          clearInterval(this._joinRetryTimer);
-          this._joinRetryTimer = null;
-        }
+        if (this.timer) { clearInterval(this.timer); clearTimeout(this.timer); this.timer = null; }
+        if (this._connectTimeout) { clearTimeout(this._connectTimeout); this._connectTimeout = null; }
+        if (this._joinRetryTimer) { clearInterval(this._joinRetryTimer); this._joinRetryTimer = null; }
         if (this._bc) {
           try { this._bc.close(); } catch (e) {}
           this._bc = null;
+        }
+        if (this._httpsPollTimer) {
+          clearInterval(this._httpsPollTimer);
+          this._httpsPollTimer = null;
         }
         if (Array.isArray(this.mqttClients)) {
           this.mqttClients.forEach(c => {
             try { c.end(true); } catch (e) {}
           });
-          this.mqttClients = [];
         }
-        this.seenMsgIds.clear();
+        this.mqttClients = [];
         this.deviceEndpoints = {};
+        this.seenMsgIds.clear();
         this.netMode = 'hub';
         this.roomCode = '';
-        this.session = null;
+        this.matchActive = false;
+        this.gameState = null;
         this.updateHeaderState();
       }
 
       goHome() {
         sfx.click();
         if (this.netMode === 'host') {
-          this.broadcast({ type: 'ROOM_CLOSED', reason: 'Host returned to the Fun House lobby.' });
+          this.broadcastAll({ type: 'ROOM_CLOSED', reason: 'Host returned to the Fun House.' });
         }
         this.destroyNetwork();
-        this.setWizardLine('Step right into The Wizards Madness Fun House of Games! Pick any enchanted arena, scan the QR code on your phones, and let the mayhem begin!');
+        this.setWizardLine('Welcome back to The Wizards Madness Fun House of Games! Pick any attraction to play.');
         this.renderFunHouseLobby();
       }
 
       generateFourDigitCode() {
-        return String(1000 + Math.floor(Math.random() * 9000));
-      }
-
-      setupLocalChannel(code, isHost) {
-        if (this._bc) {
-          try { this._bc.close(); } catch (e) {}
-          this._bc = null;
-        }
-        if (typeof BroadcastChannel === 'undefined') return;
-        try {
-          this._bc = new BroadcastChannel(`wizardsfunhouse_${code}`);
-          this._bc.onmessage = (ev) => {
-            const env = ev.data;
-            if (!env || this.isDuplicateMessage(env.msgId)) return;
-            if (isHost && this.netMode === 'host' && env.fromClient && env.payload) {
-              this.handleHostMessage(env.fromClient, env.payload);
-            } else if (!isHost && this.netMode === 'client' && (env.toClient === this._clientCid || env.toClient === 'ALL') && env.payload) {
-              this.handleClientMessage(env.payload);
-            }
-          };
-        } catch (e) {}
-      }
-
-      connectAllBrokers(onClientReady, onAnyFailed) {
-        if (typeof mqtt === 'undefined') {
-          if (onAnyFailed) onAnyFailed('MQTT library blocked or offline.');
-          return;
-        }
-        let connectedCount = 0;
-        let failedCount = 0;
-
-        WS_BROKERS.forEach((url) => {
-          try {
-            const client = mqtt.connect(url, {
-              clientId: 'wf_' + Math.random().toString(16).slice(2, 10) + '_' + Date.now().toString(36),
-              clean: true,
-              connectTimeout: 8000,
-              reconnectPeriod: 1500
-            });
-            this.mqttClients.push(client);
-
-            client.on('connect', () => {
-              connectedCount++;
-              if (onClientReady) onClientReady(client, url);
-            });
-
-            client.on('error', () => {
-              failedCount++;
-              if (connectedCount === 0 && failedCount >= WS_BROKERS.length && onAnyFailed) {
-                onAnyFailed('Could not reach cloud game servers.');
-              }
-            });
-          } catch (e) {
-            failedCount++;
-            if (connectedCount === 0 && failedCount >= WS_BROKERS.length && onAnyFailed) {
-              onAnyFailed('WebSocket blocked by browser.');
-            }
-          }
-        });
+        return String(Math.floor(1000 + Math.random() * 9000));
       }
 
       isDuplicateMessage(msgId) {
         if (!msgId) return false;
         if (this.seenMsgIds.has(msgId)) return true;
         this.seenMsgIds.add(msgId);
-        if (this.seenMsgIds.size > 400) {
+        if (this.seenMsgIds.size > 500) {
           const first = this.seenMsgIds.values().next().value;
           this.seenMsgIds.delete(first);
         }
         return false;
       }
 
+      // Same-browser multi-tab fallback bridge
+      setupLocalChannel(code, isHost) {
+        if (typeof BroadcastChannel === 'undefined') return;
+        try {
+          this._bc = new BroadcastChannel(`wizardsfunhouse_${code}`);
+          this._bc.onmessage = (ev) => {
+            const env = ev.data;
+            if (!env || typeof env !== 'object' || this.isDuplicateMessage(env.msgId)) return;
+            if (isHost && this.netMode === 'host' && env.fromClient && env.payload) {
+              this.handleHostMessage(env.fromClient, env.payload);
+            } else if (!isHost && this.netMode === 'client' && (env.toClient === this.myClientId || env.toClient === 'ALL') && env.payload) {
+              this.handleClientMessage(env.payload);
+            }
+          };
+        } catch (e) {}
+      }
+
+      // Pure HTTPS Port-443 Relay (ntfy.sh) — works on 100% of phones & routers even when custom WS ports are blocked
+      startHttpsRelay(channelName, onEnvelope) {
+        const topic = `wizardsfunhouse_v4_${channelName}`;
+        let lastSeenTime = Math.floor(Date.now() / 1000) - 5;
+        const poll = async () => {
+          if (!this.roomCode) return;
+          try {
+            const res = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=${lastSeenTime}`, { cache: 'no-store' });
+            if (!res.ok) return;
+            const text = await res.text();
+            const lines = text.trim().split('\n');
+            for (const line of lines) {
+              if (!line) continue;
+              const item = JSON.parse(line);
+              if (item && item.time && item.time > lastSeenTime) lastSeenTime = item.time;
+              if (item && item.event === 'message' && item.message) {
+                const env = JSON.parse(item.message);
+                if (env && !this.isDuplicateMessage(env.msgId)) {
+                  onEnvelope(env);
+                }
+              }
+            }
+          } catch (e) {}
+        };
+        poll();
+        this._httpsPollTimer = setInterval(poll, 1100);
+      }
+
+      publishHttpsRelay(channelName, packet) {
+        const topic = `wizardsfunhouse_v4_${channelName}`;
+        try {
+          fetch(`https://ntfy.sh/${topic}`, {
+            method: 'POST',
+            body: JSON.stringify(packet)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+
+      // Connect simultaneously to BOTH cloud MQTT-over-WSS brokers for instant cross-device delivery
+      connectAllBrokers(onClientReady, onAnyFailed) {
+        if (typeof mqtt === 'undefined') {
+          if (onAnyFailed) onAnyFailed('MQTT library offline.');
+          return;
+        }
+        const brokers = [
+          'wss://broker.emqx.io:8084/mqtt',
+          'wss://broker.hivemq.com:8884/mqtt'
+        ];
+        let failCount = 0;
+
+        brokers.forEach((url) => {
+          try {
+            const client = mqtt.connect(url, {
+              connectTimeout: 6000,
+              reconnectPeriod: 2500,
+              clean: true
+            });
+            this.mqttClients.push(client);
+
+            client.on('connect', () => {
+              if (onClientReady) onClientReady(client);
+            });
+
+            client.on('error', () => {
+              failCount++;
+              if (failCount >= brokers.length && onAnyFailed) {
+                onAnyFailed('Could not reach cloud relay.');
+              }
+            });
+          } catch (e) {
+            failCount++;
+          }
+        });
+      }
+
       // =========================================================================
-      // SCREEN 0: THE WIZARDS MADNESS FUN HOUSE MAIN LOBBY
+      // SCREEN 1: CENTRAL FUN HOUSE LOBBY (PICK ANY GAME OR JOIN VIA PHONE)
       // =========================================================================
       renderFunHouseLobby() {
         const stage = document.getElementById('stage');
         stage.innerHTML = `
           <div class="animate-pop space-y-6">
-            <!-- Grand Fun House Hero Portal -->
-            <div class="card-arcane rounded-3xl p-6 sm:p-9 text-center relative overflow-hidden">
-              <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 text-xs font-extrabold uppercase tracking-widest mb-3">
-                ✨ Separate Phone Controllers • QR Code &amp; 4-Digit Room Codes ✨
+            <!-- Grand Fun House Marquee & Phone Controller Join Banner -->
+            <div class="card-arcane rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+              <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 text-xs font-extrabold uppercase tracking-wider mb-3">
+                ✨ QR Code + 4-Digit Room Code Phone Controllers ✨
               </div>
-              <h1 class="font-wizard text-3xl sm:text-5xl md:text-6xl font-black bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 bg-clip-text text-transparent drop-shadow">
+              <h1 class="font-wizard text-2xl sm:text-5xl font-black bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 bg-clip-text text-transparent drop-shadow">
                 The Wizards Madness<br/>Fun House of Games
               </h1>
-              <p class="text-purple-200 max-w-2xl mx-auto mt-3 text-sm sm:text-base font-medium">
-                Select an attraction on the main screen to conjure a live <b>QR Code</b> and <b>4-Digit Room Code</b>. Every player joins on their own phone as a private controller!
+              <p class="text-purple-200 max-w-2xl mx-auto mt-3 text-xs sm:text-base font-medium">
+                Display this Fun House on your main screen or TV, pick an attraction below to generate a <b>QR Code &amp; 4-Digit Room Code</b>, and join from every player's personal phone!
               </p>
 
-              <div class="mt-5 flex justify-center">
+              <!-- Join on Phone CTA -->
+              <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button onclick="hub.renderPhoneJoinScreen()" class="btn-magic pulse-gold px-7 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-base sm:text-lg flex items-center gap-2">
-                  <span>📱</span> <span>Join a Room on This Phone (Enter 4-Digit Code)</span>
+                  <span>📱</span> <span>Join Game With 4-Digit Code</span>
                 </button>
               </div>
             </div>
 
             <!-- 6 Attractions Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${FUN_HOUSE_CATALOG.map(g => `
-                <button onclick="hub.hostAttraction('${g.id}')" class="card-arcane hover:border-yellow-400/80 rounded-3xl p-5 text-left transition group flex flex-col justify-between">
-                  <div>
-                    <div class="flex items-center justify-between mb-3">
-                      <span class="w-14 h-14 rounded-2xl bg-gradient-to-br ${g.gradient} flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition-transform">
-                        ${g.icon}
-                      </span>
-                      <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/10 border border-white/15 text-yellow-300">
-                        ${g.badge}
-                      </span>
+            <div>
+              <div class="flex items-center justify-between mb-3 px-1">
+                <h2 class="font-arcade text-xl sm:text-2xl font-bold text-yellow-300">🎡 Choose Your Attraction</h2>
+                <span class="text-xs font-bold text-purple-300">Tap any game to open its QR Portal</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${ATTRACTIONS.map(game => `
+                  <button onclick="hub.hostAttraction('${game.id}')" class="card-arcane hover:border-yellow-400/75 rounded-3xl p-5 text-left transition group flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="text-4xl group-hover:scale-110 transition-transform">${game.icon}</span>
+                        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-cyan-300 border border-white/15">
+                          ${game.badge}
+                        </span>
+                      </div>
+                      <h3 class="font-arcade text-xl sm:text-2xl font-bold text-white group-hover:text-yellow-300 transition-colors">
+                        ${game.title}
+                      </h3>
+                      <div class="text-xs font-extrabold uppercase tracking-wider text-pink-300 mt-0.5">
+                        ${game.subtitle}
+                      </div>
+                      <p class="text-xs sm:text-sm text-purple-200/90 mt-2.5 leading-relaxed">
+                        ${game.desc}
+                      </p>
                     </div>
-                    <h2 class="font-arcade text-2xl font-bold text-white group-hover:text-yellow-300 transition-colors">
-                      ${g.title}
-                    </h2>
-                    <p class="text-xs sm:text-sm text-purple-200/90 mt-1 leading-relaxed">
-                      ${g.subtitle}
-                    </p>
-                  </div>
-                  <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-extrabold text-cyan-300">
-                    <span>Open QR Room &amp; Host</span>
-                    <span class="group-hover:translate-x-1 transition-transform">▶</span>
-                  </div>
-                </button>
-              `).join('')}
+
+                    <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-yellow-300">Open Room &amp; QR Code</span>
+                      <span class="w-8 h-8 rounded-xl bg-gradient-to-r ${game.gradient} text-white flex items-center justify-center font-bold shadow">▶</span>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;
       }
 
       // =========================================================================
-      // SCREEN 1: HOST QR CODE & 4-DIGIT ROOM CODE LOBBY
+      // SCREEN 2: HOST QR CODE + 4-DIGIT NUMERIC ROOM PORTAL
       // =========================================================================
       hostAttraction(gameId) {
+        const meta = ATTRACTIONS.find(a => a.id === gameId);
+        if (!meta) return;
+
         sfx.fanfare();
         this.destroyNetwork();
         this.netMode = 'host';
         this.selectedGameId = gameId;
         this.players = [];
-        this.session = null;
-        this.updateHeaderState();
+        this.deviceEndpoints = {};
 
-        const meta = FUN_HOUSE_CATALOG.find(g => g.id === gameId);
         const code = this.generateFourDigitCode();
         this.roomCode = code;
         this.updateHeaderState();
 
         this.setupLocalChannel(code, true);
-        this.renderHostQRWaitingRoom('connecting');
+        this.startHttpsRelay(`${code}_host`, (env) => {
+          if (this.netMode === 'host' && env.fromClient && env.payload) {
+            this.handleHostMessage(env.fromClient, env.payload);
+          }
+        });
+        this.setWizardLine(`${meta.title} portal is LIVE! Scan the QR code on your phones or enter 4-digit code ${code}!`);
+        this.renderHostQRWaitingRoom('ready');
 
-        let hostReadyAnnounced = false;
         this.connectAllBrokers(
           (client) => {
-            const inboxTopic = `wizardsfunhouse/v1/${code}/host`;
-            const beaconTopic = `wizardsfunhouse/v1/${code}/beacon`;
+            const inTopic = `wizardsfunhouse/v1/${code}/host`;
+            client.subscribe(inTopic);
 
-            client.subscribe(inboxTopic, { qos: 0 });
-            try {
-              client.publish(beaconTopic, JSON.stringify({
-                active: true,
-                roomCode: code,
-                gameId,
-                gameTitle: meta.title,
-                ts: Date.now()
-              }), { retain: true, qos: 0 });
-            } catch (e) {}
-
-            client.on('message', (topic, buf) => {
-              if (topic !== inboxTopic) return;
+            client.on('message', (topic, message) => {
+              if (topic !== inTopic || this.netMode !== 'host') return;
               try {
-                const env = JSON.parse(buf.toString());
-                if (env && !this.isDuplicateMessage(env.msgId) && env.fromClient && env.payload) {
+                const env = JSON.parse(message.toString());
+                if (!env || typeof env !== 'object' || this.isDuplicateMessage(env.msgId)) return;
+                if (env.fromClient && env.payload) {
                   this.handleHostMessage(env.fromClient, env.payload);
                 }
               } catch (e) {}
             });
-
-            if (!hostReadyAnnounced) {
-              hostReadyAnnounced = true;
-              this.setWizardLine(`${meta.title} portal is LIVE! Scan the QR code on your phones or enter 4-digit code ${code}!`);
-              this.renderHostQRWaitingRoom('ready');
-            }
           },
-          () => {
-            if (!hostReadyAnnounced) {
-              this.setWizardLine(`${meta.title} portal is open locally (Code: ${code}). Check internet connection for remote phones.`);
-              this.renderHostQRWaitingRoom('local_ready');
-            }
-          }
+          () => {}
         );
       }
 
-      broadcast(payload) {
+      broadcastAll(payload) {
         const packet = {
-          msgId: 'm_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+          msgId: 'h_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
           toClient: 'ALL',
           payload
         };
         if (this._bc) {
           try { this._bc.postMessage(packet); } catch (e) {}
+        }
+        if (this.roomCode) {
+          this.publishHttpsRelay(`${this.roomCode}_clients`, packet);
         }
         if (this.roomCode && Array.isArray(this.mqttClients)) {
           const raw = JSON.stringify(packet);
@@ -800,14 +733,16 @@
       }
 
       sendToPeer(clientId, payload) {
-        if (!clientId) return;
         const packet = {
-          msgId: 'm_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+          msgId: 'h_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
           toClient: clientId,
           payload
         };
         if (this._bc) {
           try { this._bc.postMessage(packet); } catch (e) {}
+        }
+        if (this.roomCode) {
+          this.publishHttpsRelay(`${this.roomCode}_clients`, packet);
         }
         if (this.roomCode && Array.isArray(this.mqttClients)) {
           const raw = JSON.stringify(packet);
@@ -821,81 +756,69 @@
 
       handleHostMessage(clientId, msg) {
         if (!msg || typeof msg !== 'object') return;
-        const meta = FUN_HOUSE_CATALOG.find(g => g.id === this.selectedGameId);
+        const meta = ATTRACTIONS.find(a => a.id === this.selectedGameId);
 
         if (msg.type === 'JOIN') {
-          if (this.session) {
-            this.sendToPeer(clientId, { type: 'JOIN_ERR', reason: 'A game is already underway! Wait for the next round.' });
+          this.deviceEndpoints[clientId] = { id: clientId, open: true };
+          if (this.matchActive) {
+            this.sendToPeer(clientId, { type: 'JOIN_ERR', reason: 'Game already in progress!' });
             return;
           }
           if (this.players.length >= meta.maxPlayers) {
-            this.sendToPeer(clientId, { type: 'JOIN_ERR', reason: `${meta.title} is full (${meta.maxPlayers}/${meta.maxPlayers})!` });
+            this.sendToPeer(clientId, { type: 'JOIN_ERR', reason: `Room is full (${meta.maxPlayers}/${meta.maxPlayers})!` });
             return;
           }
 
-          let name = String(msg.name || 'Wizard').trim().slice(0, 14) || 'Wizard';
+          let name = String(msg.name || 'Player').trim().slice(0, 14) || 'Player';
           const taken = new Set(this.players.map(p => p.name.toLowerCase()));
-          if (taken.has(name.toLowerCase())) {
-            let n = 2;
-            while (taken.has(`${name} ${n}`.toLowerCase())) n++;
-            name = `${name} ${n}`;
-          }
+          if (taken.has(name.toLowerCase())) name = `${name} 2`;
           const avatar = AVATARS.includes(msg.avatar) ? msg.avatar : AVATARS[this.players.length % AVATARS.length];
-          const playerId = 'dev_' + clientId;
+          const pid = 'dev_' + clientId;
 
-          this.deviceEndpoints[clientId] = { id: clientId, open: true };
           this.players = this.players.filter(p => p.clientId !== clientId);
-          this.players.push({ id: playerId, clientId, name, avatar, isBot: false, difficulty: null, score: 0 });
+          this.players.push({
+            id: pid,
+            clientId,
+            name,
+            avatar,
+            isBot: false,
+            team: this.players.length % 2
+          });
 
-          sfx.success();
+          sfx.sparkle();
           this.toast(`${avatar} ${name} linked their phone!`, 'bg-emerald-600 border-emerald-400');
           this.sendToPeer(clientId, {
             type: 'JOIN_OK',
-            playerId,
+            playerId: pid,
             roomCode: this.roomCode,
-            gameId: this.selectedGameId,
             gameTitle: meta.title,
-            profile: { name, avatar, score: 0 }
+            profile: { name, avatar }
           });
           this.broadcastLobbyState();
           this.renderHostQRWaitingRoom('ready');
         }
 
-        if (msg.type === 'CLIENT_ACTION') {
-          const player = this.players.find(p => p.clientId === clientId);
-          if (player && this.onClientAction) {
-            this.onClientAction(player, msg.payload);
+        if (msg.type === 'CLIENT_ACTION' && this.matchActive) {
+          const pIdx = this.players.findIndex(p => p.clientId === clientId);
+          if (pIdx !== -1) {
+            this.routeClientGameAction(pIdx, msg.payload);
           }
         }
       }
 
       broadcastLobbyState() {
-        const meta = FUN_HOUSE_CATALOG.find(g => g.id === this.selectedGameId);
-        this.broadcast({
-          type: 'LOBBY_STATE',
+        const meta = ATTRACTIONS.find(a => a.id === this.selectedGameId);
+        this.broadcastAll({
+          type: 'LOBBY_SYNC',
           roomCode: this.roomCode,
           gameTitle: meta ? meta.title : 'Fun House',
-          players: this.players.map(p => ({ id: p.id, name: p.name, avatar: p.avatar, isBot: p.isBot, difficulty: p.difficulty, score: p.score }))
+          players: this.players.map(p => ({ name: p.name, avatar: p.avatar, isBot: p.isBot, difficulty: p.difficulty || null }))
         });
       }
 
-      copyJoinLink() {
-        const url = new URL(window.location.href);
-        url.searchParams.set('room', this.roomCode);
-        const ta = document.createElement('textarea');
-        ta.value = url.toString();
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          sfx.success();
-          this.toast(`Copied Room ${this.roomCode} link!`, 'bg-emerald-600 border-emerald-400');
-        } catch (e) {}
-        ta.remove();
-      }
-
-      setAiDifficulty(level) {
-        sfx.click();
+      setAIDifficulty(level) {
+        if (!AI_DIFFICULTIES[level]) return;
+        sfx.pop();
         this.aiDifficulty = level;
         this.players.forEach(p => {
           if (p.isBot) p.difficulty = level;
@@ -904,168 +827,185 @@
         this.renderHostQRWaitingRoom('ready');
       }
 
-      addBotPlayer() {
-        const meta = FUN_HOUSE_CATALOG.find(g => g.id === this.selectedGameId);
-        if (this.players.length >= meta.maxPlayers) return;
+      addHostAIBot() {
+        const meta = ATTRACTIONS.find(a => a.id === this.selectedGameId);
+        if (!meta || this.players.length >= meta.maxPlayers) return;
         sfx.pop();
         const used = new Set(this.players.map(p => p.avatar));
         const avatar = AVATARS.find(a => !used.has(a)) || '🤖';
         const name = BOT_NAMES[this.players.length % BOT_NAMES.length];
         this.players.push({
           id: 'bot_' + Date.now() + Math.random().toString(36).slice(2, 5),
-          clientId: null,
           name,
           avatar,
           isBot: true,
           difficulty: this.aiDifficulty,
-          score: 0
+          team: this.players.length % 2
         });
         this.broadcastLobbyState();
         this.renderHostQRWaitingRoom('ready');
       }
 
-      removeLobbyPlayer(idx) {
+      removeHostPlayer(idx) {
         const target = this.players[idx];
         if (!target) return;
         sfx.click();
         if (target.clientId) {
-          this.sendToPeer(target.clientId, { type: 'ROOM_CLOSED', reason: 'Removed from room by Host.' });
+          this.sendToPeer(target.clientId, { type: 'ROOM_CLOSED', reason: 'Removed by Host.' });
           delete this.deviceEndpoints[target.clientId];
         }
         this.players.splice(idx, 1);
+        this.players.forEach((p, i) => { p.team = i % 2; });
         this.broadcastLobbyState();
         this.renderHostQRWaitingRoom('ready');
       }
 
+      copyDirectJoinUrl() {
+        const u = new URL(window.location.href);
+        u.searchParams.set('room', this.roomCode);
+        const ta = document.createElement('textarea');
+        ta.value = u.toString();
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          sfx.sparkle();
+          this.toast(`Copied Room ${this.roomCode} join link!`, 'bg-emerald-600 border-emerald-400');
+        } catch (e) {}
+        ta.remove();
+      }
+
       renderHostQRWaitingRoom(status = 'ready') {
-        const meta = FUN_HOUSE_CATALOG.find(g => g.id === this.selectedGameId);
-        const phoneCount = this.players.filter(p => !p.isBot).length;
-        const canLaunch = this.players.length >= meta.minPlayers && this.players.length > 0;
-        const diffOptions = [
-          { id: 'easy', label: 'Easy' },
-          { id: 'medium', label: 'Medium' },
-          { id: 'hard', label: 'Hard' },
-          { id: 'expert', label: 'Expert' }
-        ];
+        const meta = ATTRACTIONS.find(a => a.id === this.selectedGameId);
+        const humanDevices = this.players.filter(p => !p.isBot).length;
+        const canStart = this.players.length >= meta.minPlayers;
+
+        const joinUrlObj = new URL(window.location.href);
+        joinUrlObj.searchParams.set('room', this.roomCode);
+        const joinUrl = joinUrlObj.toString();
 
         const stage = document.getElementById('stage');
         stage.innerHTML = `
-          <div class="animate-pop space-y-5">
-            <!-- QR Code + 4-Digit Room Code Card -->
+          <div class="animate-pop space-y-5 max-w-4xl mx-auto w-full">
+            <!-- Top QR Code + 4-Digit Code Portal Card -->
             <div class="card-arcane rounded-3xl p-6 sm:p-8">
               <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- Left: 4-Digit Room Code & Instructions -->
                 <div class="md:col-span-7 text-center md:text-left">
-                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold uppercase tracking-wider mb-2">
-                    ${meta.icon} ${meta.title} • ${status === 'connecting' ? 'Connecting Servers...' : status === 'local_ready' ? 'Local Network Active' : '🟢 Cloud Portal Active'}
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-300 text-xs font-extrabold uppercase tracking-wider mb-2">
+                    ${meta.icon} ${meta.title} • <span class="text-emerald-300">🟢 Cloud Portal Active</span>
                   </div>
-                  <h2 class="font-wizard text-2xl sm:text-4xl font-black text-white">
+                  <h2 class="font-arcade text-2xl sm:text-4xl font-bold text-white">
                     Scan QR or Enter 4-Digit Code
                   </h2>
                   <p class="text-xs sm:text-sm text-purple-200 mt-1">
-                    Every player uses their own phone as a private controller!
+                    Every player joins on their own phone as a private controller!
                   </p>
 
-                  <div class="mt-4 inline-flex items-center gap-3 bg-black/50 border-2 border-yellow-400 px-6 py-3 rounded-3xl shadow-xl">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-yellow-300/80">CODE</span>
-                    <span class="font-arcade text-4xl sm:text-6xl font-extrabold tracking-[0.22em] text-yellow-300 pl-1">
+                  <div class="my-4 inline-flex items-center gap-3 bg-black/50 border-2 border-yellow-400 px-6 py-3 rounded-2xl shadow-xl">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-purple-300">CODE</span>
+                    <span class="font-arcade text-5xl sm:text-6xl font-extrabold tracking-[0.2em] text-yellow-300 pl-1">
                       ${this.roomCode}
                     </span>
                   </div>
 
-                  <div class="mt-4 flex flex-wrap justify-center md:justify-start gap-2.5">
-                    <button onclick="hub.copyJoinLink()" class="btn-magic px-4 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+                  <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                    <button onclick="hub.copyDirectJoinUrl()" class="btn-magic px-4 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm">
                       🔗 Copy Direct Join Link
                     </button>
-                    <button onclick="hub.addBotPlayer()" ${this.players.length >= meta.maxPlayers ? 'disabled' : ''} class="btn-magic px-4 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs sm:text-sm">
+                    <button onclick="hub.addHostAIBot()" ${this.players.length >= meta.maxPlayers ? 'disabled' : ''} class="btn-magic px-4 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs sm:text-sm">
                       + Add AI Bot (${this.players.length}/${meta.maxPlayers})
                     </button>
                   </div>
 
                   <!-- AI Bot Difficulty Selector -->
-                  <div class="mt-4 pt-3 border-t border-white/10">
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-purple-300 mb-1.5 text-center md:text-left">
+                  <div class="mt-4 pt-3.5 border-t border-white/10">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-purple-300 mb-2">
                       🤖 AI Bot Difficulty Level
                     </div>
-                    <div class="grid grid-cols-4 gap-1.5 max-w-sm mx-auto md:mx-0">
-                      ${diffOptions.map(d => `
-                        <button onclick="hub.setAiDifficulty('${d.id}')"
-                          class="btn-magic py-1.5 px-2 rounded-xl text-xs font-extrabold border transition ${this.aiDifficulty === d.id ? 'bg-yellow-400 text-slate-950 border-yellow-300' : 'bg-white/5 border-white/15 text-purple-200 hover:bg-white/15'}">
-                          ${d.label}
-                        </button>
-                      `).join('')}
+                    <div class="grid grid-cols-4 gap-1.5 max-w-md mx-auto md:mx-0">
+                      ${Object.values(AI_DIFFICULTIES).map(d => {
+                        const active = this.aiDifficulty === d.id;
+                        return `
+                          <button onclick="hub.setAIDifficulty('${d.id}')"
+                            class="btn-magic py-2 px-2 rounded-xl text-xs font-extrabold border transition ${active ? 'bg-yellow-400 text-slate-950 border-yellow-200' : 'bg-white/10 text-purple-200 border-white/15 hover:bg-white/20'}">
+                            ${d.label}
+                          </button>
+                        `;
+                      }).join('')}
                     </div>
                   </div>
                 </div>
 
-                <!-- QR Code Box -->
+                <!-- Right: Scannable QR Code Box -->
                 <div class="md:col-span-5 flex flex-col items-center justify-center">
-                  <div class="bg-white p-3.5 rounded-3xl shadow-2xl border-4 border-yellow-300">
-                    <div id="qr-code-box" class="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center"></div>
+                  <div class="bg-white p-3.5 rounded-3xl shadow-2xl border-4 border-yellow-400">
+                    <div id="qrcode-target" class="w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center"></div>
                   </div>
-                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-yellow-300 mt-2">
-                    Scan With Phone Camera
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-yellow-300 mt-2.5">
+                    📷 Scan With Phone Camera
                   </span>
                 </div>
               </div>
             </div>
 
-            <!-- Connected Devices Roster -->
+            <!-- Connected Devices Roster + Launch Button -->
             <div class="card-arcane rounded-3xl p-5 sm:p-6">
-              <div class="flex items-center justify-between mb-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h3 class="font-arcade text-xl sm:text-2xl font-bold text-white">
+                  <h3 class="font-arcade text-xl font-bold text-white">
                     Connected Devices (${this.players.length}/${meta.maxPlayers})
                   </h3>
-                  <p class="text-xs text-purple-300">${phoneCount} Phone${phoneCount === 1 ? '' : 's'} Connected • ${meta.badge}</p>
+                  <p class="text-xs text-purple-300">
+                    ${humanDevices} Phone${humanDevices === 1 ? '' : 's'} Connected • ${meta.badge}
+                  </p>
                 </div>
-                <button onclick="hub.goHome()" class="text-xs font-bold text-purple-300 hover:text-white">← Switch Attraction</button>
+                <button onclick="hub.goHome()" class="text-xs font-bold text-purple-300 hover:text-white">
+                  ← Switch Attraction
+                </button>
               </div>
 
               ${this.players.length === 0 ? `
-                <div class="bg-white/5 border border-dashed border-purple-400/30 rounded-2xl p-7 text-center">
+                <div class="bg-white/5 border-2 border-dashed border-white/15 rounded-2xl p-6 text-center">
                   <div class="text-4xl mb-2 animate-bob">📱</div>
                   <p class="font-bold text-purple-200">Waiting for phones to scan QR code or enter <span class="text-yellow-300">${this.roomCode}</span>...</p>
-                  <p class="text-xs text-purple-300/75 mt-1">Need at least ${meta.minPlayers} player${meta.minPlayers > 1 ? 's' : ''} (or 1 phone + 1 AI bot) to launch!</p>
+                  <p class="text-xs text-purple-300/80 mt-1">Need at least ${meta.minPlayers} players (or 1 phone + 1 AI bot) to launch!</p>
                 </div>
               ` : `
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
-                  ${this.players.map((p, idx) => `
-                    <div class="flex items-center justify-between bg-white/10 border border-white/15 rounded-2xl p-3 animate-pop">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5">
+                  ${this.players.map((p, i) => `
+                    <div class="bg-white/10 border border-white/15 rounded-2xl p-3 flex items-center justify-between animate-pop">
                       <div class="flex items-center gap-2 min-w-0">
                         <span class="text-2xl">${p.avatar}</span>
-                        <span class="font-bold text-sm text-white truncate">${this.esc(p.name)}</span>
+                        <div class="min-w-0">
+                          <div class="font-bold text-sm text-white truncate">${this.esc(p.name)}</div>
+                          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${p.isBot ? AI_DIFFICULTIES[p.difficulty || this.aiDifficulty].badge : 'bg-emerald-500/30 text-emerald-200 border-emerald-400/40'}">
+                            ${p.isBot ? `AI • ${(p.difficulty || this.aiDifficulty).toUpperCase()}` : 'PHONE'}
+                          </span>
+                        </div>
                       </div>
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase ${p.isBot ? 'bg-purple-500/35 text-purple-200' : 'bg-emerald-500/35 text-emerald-200'}">
-                          ${p.isBot ? `AI • ${p.difficulty || this.aiDifficulty}` : 'PHONE'}
-                        </span>
-                        <button onclick="hub.removeLobbyPlayer(${idx})" class="text-white/40 hover:text-rose-400 font-bold text-xs px-1">✕</button>
-                      </div>
+                      <button onclick="hub.removeHostPlayer(${i})" class="text-white/40 hover:text-rose-400 font-bold px-1.5">✕</button>
                     </div>
                   `).join('')}
                 </div>
               `}
 
-              <button
-                onclick="hub.launchSelectedAttraction()"
-                ${canLaunch ? '' : 'disabled'}
-                class="btn-magic pulse-gold w-full mt-5 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-lg sm:text-xl"
-              >
+              <button onclick="hub.launchSelectedAttraction()" ${canStart ? '' : 'disabled'}
+                class="btn-magic pulse-gold w-full mt-4 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-xl">
                 🚀 Launch ${meta.title}!
               </button>
             </div>
           </div>
         `;
 
-        const qrBox = document.getElementById('qr-code-box');
-        if (qrBox && typeof QRCode !== 'undefined') {
-          qrBox.innerHTML = '';
-          const joinUrl = new URL(window.location.href);
-          joinUrl.searchParams.set('room', this.roomCode);
-          new QRCode(qrBox, {
-            text: joinUrl.toString(),
-            width: 164,
-            height: 164,
+        // Generate scannable QR code
+        const qrContainer = document.getElementById('qrcode-target');
+        if (qrContainer && typeof QRCode !== 'undefined') {
+          qrContainer.innerHTML = '';
+          new QRCode(qrContainer, {
+            text: joinUrl,
+            width: 184,
+            height: 184,
             colorDark: '#090518',
             colorLight: '#ffffff',
             correctLevel: QRCode.CorrectLevel.M
@@ -1074,17 +1014,16 @@
       }
 
       // =========================================================================
-      // SCREEN 2: PHONE CONTROLLER JOIN SCREEN (4-DIGIT CODE)
+      // SCREEN 3: PHONE CONTROLLER JOIN SCREEN (4-DIGIT NUMERIC CODE)
       // =========================================================================
-      renderPhoneJoinScreen(prefillCode = '') {
-        this.clearTimers();
-        sfx.click();
+      renderPhoneJoinScreen(prefillDigits = '') {
+        this.destroyNetwork();
         this.setWizardLine('Enter the 4-digit Room Code shown on the main screen to link your phone controller!');
         const stage = document.getElementById('stage');
         stage.innerHTML = `
           <div class="card-arcane rounded-3xl p-6 sm:p-8 max-w-md mx-auto w-full animate-pop">
             <div class="flex items-center justify-between mb-4">
-              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/35">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
                 📱 Phone Controller
               </span>
               <button onclick="hub.goHome()" class="text-xs font-bold text-purple-300 hover:text-white">← Fun House</button>
@@ -1097,21 +1036,21 @@
               <div>
                 <label class="block text-xs font-extrabold uppercase tracking-wider text-yellow-300 mb-1.5">4-Digit Room Code</label>
                 <input
-                  id="fh-code-inp"
+                  id="phone-room-code"
                   type="tel"
                   inputmode="numeric"
                   maxlength="4"
-                  value="${this.esc(prefillCode)}"
+                  value="${this.esc(prefillDigits)}"
                   placeholder="1234"
                   oninput="this.value = this.value.replace(/\\D/g, '').slice(0, 4)"
-                  class="w-full text-center font-arcade text-4xl font-extrabold tracking-[0.28em] rounded-2xl bg-black/50 border-2 border-yellow-400/70 focus:border-yellow-300 outline-none py-3 text-yellow-300 pl-3"
+                  class="w-full text-center font-arcade text-4xl font-extrabold tracking-[0.3em] rounded-2xl bg-black/50 border-2 border-yellow-400/70 focus:border-yellow-300 outline-none py-3.5 text-yellow-300 pl-3"
                 />
               </div>
 
               <div>
                 <label class="block text-xs font-extrabold uppercase tracking-wider text-purple-200 mb-1.5">Your Nickname</label>
                 <input
-                  id="fh-name-inp"
+                  id="phone-player-name"
                   type="text"
                   maxlength="14"
                   placeholder="Enter your name..."
@@ -1123,14 +1062,16 @@
                 <label class="block text-xs font-extrabold uppercase tracking-wider text-purple-200 mb-1.5">Pick Your Avatar</label>
                 <div class="grid grid-cols-6 gap-2">
                   ${AVATARS.map((av, i) => `
-                    <button type="button" data-av="${av}" onclick="hub.selectPhoneAvatar(this)" class="fh-av-btn text-2xl p-2 rounded-xl border transition ${i === 0 ? 'bg-yellow-400/25 border-yellow-400 scale-105' : 'bg-white/5 border-white/10'}">
+                    <button type="button" data-av="${av}" onclick="hub.selectPhoneAvatar(this)"
+                      class="ph-av text-2xl p-2 rounded-xl border transition ${i === 0 ? 'bg-yellow-400/25 border-yellow-400 scale-105' : 'bg-white/5 border-white/10'}">
                       ${av}
                     </button>
                   `).join('')}
                 </div>
               </div>
 
-              <button id="fh-connect-btn" onclick="hub.connectClientDevice()" class="btn-magic pulse-gold w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xl">
+              <button id="btn-link-phone" onclick="hub.connectClientDevice()"
+                class="btn-magic pulse-gold w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xl">
                 Connect Device 🚀
               </button>
             </div>
@@ -1140,7 +1081,7 @@
 
       selectPhoneAvatar(btn) {
         sfx.pop();
-        document.querySelectorAll('.fh-av-btn').forEach(b => {
+        document.querySelectorAll('.ph-av').forEach(b => {
           b.classList.remove('bg-yellow-400/25', 'border-yellow-400', 'scale-105');
           b.classList.add('bg-white/5', 'border-white/10');
         });
@@ -1149,9 +1090,9 @@
       }
 
       connectClientDevice() {
-        const code = (document.getElementById('fh-code-inp')?.value || '').replace(/\D/g, '').slice(0, 4);
-        const name = (document.getElementById('fh-name-inp')?.value || '').trim();
-        const avatar = document.querySelector('.fh-av-btn.border-yellow-400')?.dataset.av || '🧙‍♂️';
+        const code = (document.getElementById('phone-room-code')?.value || '').trim();
+        const name = (document.getElementById('phone-player-name')?.value || '').trim();
+        const avatar = document.querySelector('.ph-av.border-yellow-400')?.dataset.av || '🧙‍♂️';
 
         if (code.length !== 4) {
           sfx.buzzer();
@@ -1164,92 +1105,96 @@
           return;
         }
 
-        const btn = document.getElementById('fh-connect-btn');
+        const btn = document.getElementById('btn-link-phone');
         if (btn) { btn.disabled = true; btn.textContent = 'Connecting...'; }
 
         this.destroyNetwork();
         this.netMode = 'client';
         this.roomCode = code;
-        const clientCid = 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
-        this._clientCid = clientCid;
-        this._clientProfile = { name, avatar };
+        this.myProfile = { name, avatar };
         this.updateHeaderState();
 
+        const clientCid = 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        this.myClientId = clientCid;
         let joinedAck = false;
-        const failAndReset = (msg) => {
-          if (joinedAck) return;
-          sfx.buzzer();
-          this.toast(msg, 'bg-rose-600 border-rose-400');
-          this.destroyNetwork();
-          this.renderPhoneJoinScreen(code);
-        };
 
         this._connectTimeout = setTimeout(() => {
-          failAndReset(`No active Host found for Room ${code}. Check the 4 digits on the main screen!`);
+          if (!joinedAck && this.netMode === 'client') {
+            sfx.buzzer();
+            this.toast(`No active Host found for Room ${code}. Check the 4 digits on the main screen!`, 'bg-rose-600 border-rose-400');
+            this.destroyNetwork();
+            this.renderPhoneJoinScreen(code);
+          }
         }, 10000);
 
         this.setupLocalChannel(code, false);
+        this.startHttpsRelay(`${code}_clients`, (env) => {
+          if (this.netMode === 'client' && (env.toClient === clientCid || env.toClient === 'ALL') && env.payload) {
+            if (env.payload.type === 'JOIN_OK' || env.payload.type === 'JOIN_ERR') {
+              joinedAck = true;
+              if (this._connectTimeout) { clearTimeout(this._connectTimeout); this._connectTimeout = null; }
+              if (this._joinRetryTimer) { clearInterval(this._joinRetryTimer); this._joinRetryTimer = null; }
+            }
+            this.handleClientMessage(env.payload);
+          }
+        });
+        const initialJoinPacket = {
+          msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+          fromClient: clientCid,
+          payload: { type: 'JOIN', name, avatar }
+        };
+        this.publishHttpsRelay(`${code}_host`, initialJoinPacket);
         if (this._bc) {
           try {
-            this._bc.postMessage({
-              msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
-              fromClient: clientCid,
-              payload: { type: 'JOIN', name, avatar }
-            });
+            this._bc.postMessage(initialJoinPacket);
           } catch (e) {}
         }
 
         this.connectAllBrokers(
           (client) => {
-            const outTopic = `wizardsfunhouse/v1/${code}/host`;
             const inTopic = `wizardsfunhouse/v1/${code}/clients`;
-            const beaconTopic = `wizardsfunhouse/v1/${code}/beacon`;
+            const outTopic = `wizardsfunhouse/v1/${code}/host`;
 
-            const sendJoin = () => {
-              if (joinedAck || this.netMode !== 'client') return;
-              const packet = {
-                msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
-                fromClient: clientCid,
-                payload: { type: 'JOIN', name, avatar }
+            client.subscribe(inTopic, () => {
+              const sendJoinPacket = () => {
+                if (joinedAck || this.netMode !== 'client') return;
+                const packet = {
+                  msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+                  fromClient: clientCid,
+                  payload: { type: 'JOIN', name, avatar }
+                };
+                try { client.publish(outTopic, JSON.stringify(packet)); } catch (e) {}
               };
-              try { client.publish(outTopic, JSON.stringify(packet)); } catch (e) {}
-            };
 
-            client.subscribe([inTopic, beaconTopic], { qos: 0 }, () => {
-              sendJoin();
+              sendJoinPacket();
+              if (!this._joinRetryTimer) {
+                this._joinRetryTimer = setInterval(() => {
+                  if (joinedAck || this.netMode !== 'client') {
+                    clearInterval(this._joinRetryTimer);
+                    this._joinRetryTimer = null;
+                  } else {
+                    const retryPacket = {
+                      msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+                      fromClient: clientCid,
+                      payload: { type: 'JOIN', name, avatar }
+                    };
+                    this.publishHttpsRelay(`${code}_host`, retryPacket);
+                    this.mqttClients.forEach(c => {
+                      if (c && c.connected) {
+                        try { c.publish(outTopic, JSON.stringify(retryPacket)); } catch (e) {}
+                      }
+                    });
+                  }
+                }, 1400);
+              }
             });
 
-            if (!this._joinRetryTimer) {
-              this._joinRetryTimer = setInterval(() => {
-                if (joinedAck || this.netMode !== 'client') {
-                  clearInterval(this._joinRetryTimer);
-                  this._joinRetryTimer = null;
-                } else {
-                  this.mqttClients.forEach(c => {
-                    if (c && c.connected) {
-                      const packet = {
-                        msgId: 'j_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
-                        fromClient: clientCid,
-                        payload: { type: 'JOIN', name, avatar }
-                      };
-                      try { c.publish(outTopic, JSON.stringify(packet)); } catch (e) {}
-                    }
-                  });
-                }
-              }, 900);
-            }
-
-            client.on('message', (topic, buf) => {
-              if (topic === beaconTopic) {
-                const btnEl = document.getElementById('fh-connect-btn');
-                if (btnEl && !joinedAck) btnEl.textContent = `Found Room ${code}! Entering...`;
-                sendJoin();
-                return;
-              }
-              if (topic !== inTopic) return;
+            client.on('message', (topic, message) => {
+              if (topic !== inTopic || this.netMode !== 'client') return;
               try {
-                const env = JSON.parse(buf.toString());
-                if (env && !this.isDuplicateMessage(env.msgId) && (env.toClient === clientCid || env.toClient === 'ALL') && env.payload) {
+                const env = JSON.parse(message.toString());
+                if (!env || typeof env !== 'object' || this.isDuplicateMessage(env.msgId)) return;
+                if ((env.toClient === clientCid || env.toClient === 'ALL') && env.payload) {
                   if (env.payload.type === 'JOIN_OK' || env.payload.type === 'JOIN_ERR') {
                     joinedAck = true;
                     if (this._connectTimeout) { clearTimeout(this._connectTimeout); this._connectTimeout = null; }
@@ -1260,18 +1205,19 @@
               } catch (e) {}
             });
           },
-          (errMsg) => {
-            failAndReset(`${errMsg} Check internet connection on both devices!`);
-          }
+          () => {}
         );
       }
 
       sendPhoneAction(payload) {
         const packet = {
-          msgId: 'a_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
-          fromClient: this._clientCid,
+          msgId: 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now(),
+          fromClient: this.myClientId,
           payload: { type: 'CLIENT_ACTION', payload }
         };
+        if (this.roomCode) {
+          this.publishHttpsRelay(`${this.roomCode}_host`, packet);
+        }
         if (this._bc) {
           try { this._bc.postMessage(packet); } catch (e) {}
         }
@@ -1296,18 +1242,17 @@
         }
         if (msg.type === 'JOIN_OK') {
           sfx.fanfare();
-          this.myClientId = msg.playerId;
-          this.selectedGameId = msg.gameId;
-          this.myClientProfile = msg.profile;
-          this.setWizardLine(`Linked to ${msg.gameTitle} (Room ${this.roomCode})! Watch the main TV screen!`);
-          this.renderPhoneLobbyWait(`Connected to ${msg.gameTitle}!`, 'Waiting for the Host to start the game...');
+          this.myProfile = msg.profile;
+          this.setWizardLine(`Connected to Room ${this.roomCode} (${msg.gameTitle})! Keep your eyes on the main screen!`);
+          this.renderPhoneWaitingCard(`Linked to ${msg.gameTitle}!`, 'Waiting for the Host to start the match...');
           return;
         }
-        if (msg.type === 'LOBBY_STATE') {
-          const me = (msg.players || []).find(p => p.id === this.myClientId);
-          if (me) this.myClientProfile = me;
-          if (!this.session) {
-            this.renderPhoneLobbyWait(`Room ${msg.roomCode} (${msg.players.length} Players)`, 'Watch the main screen until the round begins!');
+        if (msg.type === 'LOBBY_SYNC') {
+          if (!this.matchActive) {
+            this.renderPhoneWaitingCard(
+              `Room ${msg.roomCode} • ${msg.gameTitle}`,
+              `${msg.players.length} player${msg.players.length === 1 ? '' : 's'} ready in the lobby!`
+            );
           }
           return;
         }
@@ -1319,1143 +1264,1049 @@
           return;
         }
         if (msg.type === 'PHONE_VIEW') {
-          this.session = { active: true };
-          sfx.pop();
+          this.matchActive = true;
           this.renderPhoneControllerView(msg);
           return;
         }
         if (msg.type === 'MATCH_OVER') {
-          this.session = null;
+          this.matchActive = false;
           sfx.fanfare();
           confetti.launch(110);
-          this.renderPhoneLobbyWait(msg.headline, msg.subtext);
+          this.renderPhoneWaitingCard(`🏆 ${msg.headline}`, msg.subtext);
         }
       }
 
-      renderPhoneLobbyWait(title, sub) {
+      renderPhoneWaitingCard(title, subtitle) {
         const stage = document.getElementById('stage');
         stage.innerHTML = `
           <div class="card-arcane rounded-3xl p-7 max-w-md mx-auto w-full animate-pop text-center">
-            <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-2xl px-4 py-2 mb-5">
-              <span class="text-xs font-extrabold text-emerald-300">● ROOM ${this.roomCode}</span>
-              <span class="text-xs font-extrabold text-yellow-300">${this.myClientProfile.avatar} ${this.esc(this.myClientProfile.name)}</span>
+            <div class="text-6xl mb-3 animate-bob">${this.myProfile.avatar}</div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-1">
+              ● Room ${this.roomCode} • ${this.esc(this.myProfile.name)}
             </div>
-            <div class="text-6xl mb-3 animate-bob">${this.myClientProfile.avatar}</div>
             <h2 class="font-arcade text-2xl sm:text-3xl font-bold text-yellow-300">${this.esc(title)}</h2>
-            <p class="text-sm text-purple-200 mt-2">${this.esc(sub)}</p>
+            <p class="text-sm text-purple-200 mt-2">${this.esc(subtitle)}</p>
           </div>
         `;
       }
 
       // =========================================================================
-      // LAUNCH SELECTED ATTRACTION ON HOST
+      // SCREEN 4: LAUNCHING & RUNNING EACH OF THE 6 GAMES (HOST TV + PHONE VIEWS)
       // =========================================================================
       launchSelectedAttraction() {
-        const meta = FUN_HOUSE_CATALOG.find(g => g.id === this.selectedGameId);
+        const meta = ATTRACTIONS.find(a => a.id === this.selectedGameId);
         if (!meta || this.players.length < meta.minPlayers) return;
+
         sfx.fanfare();
-        this.players.forEach(p => p.score = 0);
+        this.matchActive = true;
+        this.setWizardLine(`${meta.title} has begun! Look at your personal phones for your private controls!`);
 
-        if (this.selectedGameId === 'partybox') this.startPartyBoxHost();
-        else if (this.selectedGameId === 'trivia') this.startTriviaHost();
-        else if (this.selectedGameId === 'uno') this.startUnoHost();
-        else if (this.selectedGameId === 'chess') this.startChessHost();
-        else if (this.selectedGameId === 'battleship') this.startBattleshipHost();
-        else if (this.selectedGameId === 'tictactoe') this.startTicTacToeHost();
+        if (this.selectedGameId === 'tictactoe') this.startTicTacToe();
+        else if (this.selectedGameId === 'chess') this.startChess();
+        else if (this.selectedGameId === 'battleship') this.startBattleship();
+        else if (this.selectedGameId === 'uno') this.startColorClash();
+        else if (this.selectedGameId === 'trivia') this.startTriviaMadness();
+        else if (this.selectedGameId === 'partybox') this.startPartyBox100();
       }
 
-      returnToRoomLobby() {
-        this.clearTimers();
-        this.session = null;
-        this.onClientAction = null;
-        this.broadcastLobbyState();
-        this.renderHostQRWaitingRoom('ready');
+      routeClientGameAction(playerIdx, payload) {
+        if (this.selectedGameId === 'tictactoe') this.handleTicTacToeAction(playerIdx, payload);
+        else if (this.selectedGameId === 'chess') this.handleChessAction(playerIdx, payload);
+        else if (this.selectedGameId === 'battleship') this.handleBattleshipAction(playerIdx, payload);
+        else if (this.selectedGameId === 'uno') this.handleUnoAction(playerIdx, payload);
+        else if (this.selectedGameId === 'trivia') this.handleTriviaAction(playerIdx, payload);
+        else if (this.selectedGameId === 'partybox') this.handlePartyBoxAction(playerIdx, payload);
       }
 
-      // =========================================================================
-      // GAME 1: PARTYBOX 100 (HOST + PHONE CONTROLLERS)
-      // =========================================================================
-      startPartyBoxHost() {
-        const pool = [...PARTYBOX_GAMES].sort(() => Math.random() - 0.5).slice(0, 5);
-        this.session = {
-          type: 'partybox',
-          games: pool,
-          roundIdx: 0,
-          submissions: {},
-          votes: {}
-        };
-        this.runPartyBoxRound();
-      }
-
-      runPartyBoxRound() {
-        this.clearTimers();
-        const s = this.session;
-        const game = s.games[s.roundIdx];
-        s.submissions = {};
-        s.votes = {};
-
-        let roundData = { game };
-        if (game.cat === 'trivia') {
-          roundData.question = generateTriviaQuestion();
-        }
-        if (game.cat === 'reflex' && game.skillType === 'slider') {
-          roundData.targetPct = 20 + Math.floor(Math.random() * 65);
-        }
-        s.roundData = roundData;
-
-        this.setWizardLine(`PartyBox Round ${s.roundIdx + 1}/5: ${game.title}! ${game.rule}`);
-
-        this.players.filter(p => p.isBot).forEach(bot => {
-          const d = bot.difficulty || this.aiDifficulty;
-          const accMap = { easy: 0.35, medium: 0.65, hard: 0.82, expert: 0.94 };
-          const skillRange = { easy: [220, 460], medium: [480, 740], hard: [680, 880], expert: [820, 970] };
-
-          if (game.cat === 'bluff') {
-            const list = game.bots || ['A wizard did it!'];
-            s.submissions[bot.id] = { text: list[Math.floor(Math.random() * list.length)] };
-          } else if (game.cat === 'trivia') {
-            const q = roundData.question;
-            const ok = Math.random() < (accMap[d] || 0.65);
-            s.submissions[bot.id] = { choice: ok ? q.ans : (q.ans + 1) % 4 };
-          } else if (game.cat === 'reflex') {
-            const [minP, maxP] = skillRange[d] || [480, 740];
-            const pts = minP + Math.floor(Math.random() * (maxP - minP));
-            s.submissions[bot.id] = { pts };
-          } else if (game.cat === 'draw') {
-            const c = document.createElement('canvas');
-            c.width = 240; c.height = 180;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 240, 180);
-            ctx.strokeStyle = '#ff2a85'; ctx.lineWidth = 6;
-            ctx.beginPath(); ctx.arc(120, 90, 48, 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(105, 80, 6, 0, 6.28); ctx.arc(135, 80, 6, 0, 6.28); ctx.fill();
-            s.submissions[bot.id] = { img: c.toDataURL() };
-          }
-        });
-
-        this.players.forEach(p => {
-          if (p.clientId) {
-            this.sendToPeer(p.clientId, {
-              type: 'PHONE_VIEW',
-              gameId: 'partybox',
-              phase: 'input',
-              roundNum: s.roundIdx + 1,
-              roundData
-            });
-          }
-        });
-
-        this.onClientAction = (player, payload) => {
-          if (s.phase === 'input' && !s.submissions[player.id]) {
-            s.submissions[player.id] = payload;
-            sfx.pop();
-            this.renderPartyBoxHostStage();
-            if (this.players.every(pl => Boolean(s.submissions[pl.id]))) {
-              this.advancePartyBoxPhase();
-            }
-          } else if (s.phase === 'vote' && !s.votes[player.id] && payload.targetId) {
-            s.votes[player.id] = payload.targetId;
-            sfx.pop();
-            this.renderPartyBoxHostStage();
-            if (this.players.every(pl => Boolean(s.votes[pl.id]))) {
-              this.scorePartyBoxRound();
-            }
-          }
-        };
-
-        s.phase = 'input';
-        this.renderPartyBoxHostStage();
-
-        let left = 35;
-        this.activeTimer = setInterval(() => {
-          left--;
-          const el = document.getElementById('pb-clock');
-          if (el) el.textContent = `${left}s`;
-          if (left <= 0) {
-            this.players.forEach(p => {
-              if (!s.submissions[p.id]) s.submissions[p.id] = { text: 'Timed out!', pts: 150, choice: -1 };
-            });
-            this.advancePartyBoxPhase();
-          }
-        }, 1000);
-      }
-
-      advancePartyBoxPhase() {
-        this.clearTimers();
-        const s = this.session;
-        const game = s.games[s.roundIdx];
-        if (game.cat === 'bluff' || game.cat === 'draw') {
-          s.phase = 'vote';
-          const cands = this.players.map(p => ({
-            id: p.id,
-            text: s.submissions[p.id]?.text || '',
-            img: s.submissions[p.id]?.img || ''
-          })).sort(() => Math.random() - 0.5);
-          s.candidates = cands;
-
-          this.players.filter(p => p.isBot).forEach(bot => {
-            const others = cands.filter(c => c.id !== bot.id);
-            if (others.length) s.votes[bot.id] = others[Math.floor(Math.random() * others.length)].id;
-          });
-
-          this.players.forEach(p => {
-            if (p.clientId) {
-              this.sendToPeer(p.clientId, {
-                type: 'PHONE_VIEW',
-                gameId: 'partybox',
-                phase: 'vote',
-                candidates: cands
-              });
-            }
-          });
-          this.renderPartyBoxHostStage();
-        } else {
-          this.scorePartyBoxRound();
-        }
-      }
-
-      scorePartyBoxRound() {
-        this.clearTimers();
-        sfx.fanfare();
-        const s = this.session;
-        const game = s.games[s.roundIdx];
-
-        if (game.cat === 'bluff' || game.cat === 'draw') {
-          Object.values(s.votes).forEach(targetId => {
-            const author = this.players.find(p => p.id === targetId);
-            if (author) author.score += 350;
-          });
-        } else if (game.cat === 'trivia') {
-          const ans = s.roundData.question.ans;
-          this.players.forEach(p => {
-            if (s.submissions[p.id]?.choice === ans) p.score += 600;
-          });
-        } else if (game.cat === 'reflex') {
-          this.players.forEach(p => {
-            p.score += (s.submissions[p.id]?.pts || 250);
-          });
-        }
-
-        s.phase = 'scoreboard';
-        this.renderPartyBoxHostStage();
-      }
-
-      renderPartyBoxHostStage() {
-        const s = this.session;
-        const game = s.games[s.roundIdx];
-        const stage = document.getElementById('stage');
-
-        if (s.phase === 'input') {
-          stage.innerHTML = `
-            <div class="card-arcane rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto w-full animate-pop text-center">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-pink-500/20 text-pink-300">Round ${s.roundIdx + 1} / 5</span>
-                <span id="pb-clock" class="text-sm font-extrabold px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300">35s</span>
-              </div>
-              <div class="text-5xl mb-2">${game.icon}</div>
-              <h2 class="font-arcade text-3xl font-bold text-white">${game.title}</h2>
-              <p class="text-sm text-purple-200 mt-1 mb-6">${game.rule}</p>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                ${this.players.map(p => {
-                  const done = Boolean(s.submissions[p.id]);
-                  return `
-                    <div class="rounded-2xl p-3 border ${done ? 'bg-emerald-500/20 border-emerald-400' : 'bg-white/5 border-white/10'}">
-                      <div class="text-3xl">${p.avatar}</div>
-                      <div class="font-bold text-sm truncate mt-1">${this.esc(p.name)}</div>
-                      <div class="text-[11px] font-extrabold mt-1 ${done ? 'text-emerald-300' : 'text-amber-300 animate-pulse'}">${done ? '✔ LOCKED' : '⏳ ON PHONE'}</div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        if (s.phase === 'vote') {
-          stage.innerHTML = `
-            <div class="card-arcane rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto w-full animate-pop text-center">
-              <h2 class="font-arcade text-3xl font-bold text-yellow-300 mb-4">🗳️ Vote on Your Phones!</h2>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                ${s.candidates.map((c, i) => `
-                  <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
-                    <div class="text-xs font-extrabold text-cyan-300 mb-1">Entry #${i + 1}</div>
-                    ${c.img ? `<img src="${c.img}" class="w-full h-36 object-contain bg-white rounded-xl" />` : `<p class="font-arcade text-xl font-bold text-white">"${this.esc(c.text)}"</p>`}
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        const sorted = [...this.players].sort((a, b) => b.score - a.score);
-        const isLast = s.roundIdx >= s.games.length - 1;
-        stage.innerHTML = `
-          <div class="card-arcane rounded-3xl p-6 sm:p-8 max-w-xl mx-auto w-full animate-pop text-center">
-            <h2 class="font-arcade text-3xl font-bold text-yellow-300 mb-4">🏆 PartyBox Standings</h2>
-            <div class="space-y-2 mb-6 text-left">
-              ${sorted.map((p, i) => `
-                <div class="flex items-center justify-between bg-white/10 rounded-2xl px-4 py-3">
-                  <span class="font-bold">${['🥇', '🥈', '🥉'][i] || `#${i + 1}`} ${p.avatar} ${this.esc(p.name)}</span>
-                  <span class="font-arcade text-lg font-bold text-yellow-300">${p.score.toLocaleString()} pts</span>
-                </div>
-              `).join('')}
-            </div>
-            <button onclick="hub.nextPartyBoxStep()" class="btn-magic pulse-gold w-full py-4 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-extrabold text-lg">
-              ${isLast ? '👑 Crown Champion' : 'Next Mini-Game ▶'}
-            </button>
-          </div>
-        `;
-      }
-
-      nextPartyBoxStep() {
-        const s = this.session;
-        if (s.roundIdx < s.games.length - 1) {
-          s.roundIdx++;
-          this.runPartyBoxRound();
-        } else {
-          const champ = [...this.players].sort((a, b) => b.score - a.score)[0];
-          this.concludeAttraction(`${champ.avatar} ${champ.name} Wins PartyBox 100!`, `Final Score: ${champ.score.toLocaleString()} pts`);
-        }
-      }
-
-      // =========================================================================
-      // GAME 2: TRIVIA MADNESS LIVE! (5 ROUNDS + 6 WEDGES)
-      // =========================================================================
-      startTriviaHost() {
-        this.players.forEach(p => { p.score = 0; p.wedges = {}; });
-        this.session = { type: 'trivia', round: 1, qCount: 0, answers: {} };
-        this.runTriviaQuestion();
-      }
-
-      runTriviaQuestion() {
-        this.clearTimers();
-        const s = this.session;
-        if (s.round > 5) {
-          const champ = [...this.players].sort((a, b) => b.score - a.score)[0];
-          this.concludeAttraction(`${champ.avatar} ${champ.name} Wins Trivia Madness Live!`, `Score: ${champ.score.toLocaleString()} pts (${Object.keys(champ.wedges).length}/6 Wedges)`);
-          return;
-        }
-
-        const qObj = generateTriviaQuestion();
-        const cat = TRIVIA_CATS.find(c => c.id === qObj.category) || TRIVIA_CATS[0];
-        s.currentQ = qObj;
-        s.answers = {};
-
-        this.setWizardLine(`Round ${s.round}/5 (${cat.name}): Buzz in on your phones!`);
-
-        this.players.filter(p => p.isBot).forEach(bot => {
-          const d = bot.difficulty || this.aiDifficulty;
-          const accMap = { easy: 0.35, medium: 0.65, hard: 0.82, expert: 0.92 };
-          const ok = Math.random() < (accMap[d] || 0.65);
-          s.answers[bot.id] = ok ? qObj.ans : (qObj.ans + 1) % 4;
-        });
-
-        this.players.forEach(p => {
-          if (p.clientId) {
-            this.sendToPeer(p.clientId, {
-              type: 'PHONE_VIEW',
-              gameId: 'trivia',
-              round: s.round,
-              question: qObj,
-              catName: cat.name
-            });
-          }
-        });
-
-        this.onClientAction = (player, payload) => {
-          if (s.answers[player.id] === undefined && typeof payload.choice === 'number') {
-            s.answers[player.id] = payload.choice;
-            sfx.pop();
-            this.renderTriviaHostStage(cat);
-            if (this.players.every(pl => s.answers[pl.id] !== undefined)) {
-              this.resolveTriviaQuestion(cat);
-            }
-          }
-        };
-
-        this.renderTriviaHostStage(cat);
-
-        let left = 14;
-        this.activeTimer = setInterval(() => {
-          left--;
-          const el = document.getElementById('tm-clock');
-          if (el) el.textContent = `${left}s`;
-          if (left <= 0) this.resolveTriviaQuestion(cat);
-        }, 1000);
-      }
-
-      resolveTriviaQuestion(cat) {
-        this.clearTimers();
-        sfx.success();
-        const s = this.session;
-        const pts = s.round === 5 ? 500 : 250;
-
-        this.players.forEach(p => {
-          if (s.answers[p.id] === s.currentQ.ans) {
-            p.score += pts;
-            p.wedges[cat.id] = true;
-          }
-        });
-
-        this.toast(`Correct Answer: ${s.currentQ.opts[s.currentQ.ans]}!`, 'bg-emerald-600 border-emerald-400');
-        s.qCount++;
-        if (s.qCount >= 2) {
-          s.qCount = 0;
-          s.round++;
-        }
-        setTimeout(() => this.runTriviaQuestion(), 1800);
-      }
-
-      renderTriviaHostStage(cat) {
-        const s = this.session;
-        const stage = document.getElementById('stage');
-        stage.innerHTML = `
-          <div class="card-arcane rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto w-full animate-pop text-center">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-extrabold px-3 py-1 rounded-full ${cat.bg} text-white">${cat.icon} ${cat.name} • Round ${s.round}/5</span>
-              <span id="tm-clock" class="text-sm font-extrabold px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300">14s</span>
-            </div>
-            <h2 class="font-arcade text-2xl sm:text-3xl font-bold text-white mb-6">${this.esc(s.currentQ.q)}</h2>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              ${this.players.map(p => {
-                const locked = s.answers[p.id] !== undefined;
-                const wCount = Object.keys(p.wedges || {}).length;
-                return `
-                  <div class="rounded-2xl p-3 border ${locked ? 'bg-emerald-500/20 border-emerald-400' : 'bg-white/5 border-white/10'}">
-                    <div class="text-3xl">${p.avatar}</div>
-                    <div class="font-bold text-sm truncate">${this.esc(p.name)}</div>
-                    <div class="text-xs font-extrabold text-yellow-300">${p.score} pts • ${wCount}/6 🥧</div>
-                    <div class="text-[10px] font-bold mt-1 ${locked ? 'text-emerald-300' : 'text-purple-300'}">${locked ? '✔ BUZZED IN' : '⏳ ON PHONE'}</div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // =========================================================================
-      // GAME 3: COLOR CLASH 108 (SECRET HANDS ON PHONES)
-      // =========================================================================
-      startUnoHost() {
-        const colors = ['red', 'yellow', 'green', 'blue'];
-        const deck = [];
-        colors.forEach(c => {
-          for (let n = 0; n <= 9; n++) deck.push({ color: c, val: String(n) });
-          deck.push({ color: c, val: 'Skip' }, { color: c, val: '+2' });
-        });
-        for (let i = 0; i < 4; i++) deck.push({ color: 'wild', val: 'Wild' });
-        deck.sort(() => Math.random() - 0.5);
-
-        this.players.forEach(p => {
-          p.hand = [];
-          for (let i = 0; i < 6; i++) p.hand.push(deck.pop());
-        });
-
-        let top = deck.pop();
-        while (top.color === 'wild') { deck.unshift(top); top = deck.pop(); }
-
-        this.session = {
-          type: 'uno',
-          deck,
-          topCard: top,
-          activeColor: top.color,
-          turnIdx: 0
-        };
-
-        this.onClientAction = (player, payload) => {
-          const s = this.session;
-          if (this.players[s.turnIdx].id !== player.id) return;
-          if (payload.action === 'draw') {
-            player.hand.push(this.drawUnoCard());
-            sfx.click();
-            s.turnIdx = (s.turnIdx + 1) % this.players.length;
-            this.syncUnoState();
-          } else if (payload.action === 'play') {
-            const card = player.hand[payload.cardIdx];
-            if (!card) return;
-            if (card.color === 'wild' || card.color === s.activeColor || card.val === s.topCard.val) {
-              player.hand.splice(payload.cardIdx, 1);
-              s.topCard = card;
-              s.activeColor = card.color === 'wild' ? (payload.chosenColor || 'red') : card.color;
-              sfx.pop();
-
-              if (player.hand.length === 0) {
-                this.concludeAttraction(`${player.avatar} ${player.name} Wins Color Clash 108!`, 'Emptied their hand first!');
-                return;
-              }
-              let step = 1;
-              if (card.val === 'Skip') step = 2;
-              if (card.val === '+2') {
-                const nextP = this.players[(s.turnIdx + 1) % this.players.length];
-                nextP.hand.push(this.drawUnoCard(), this.drawUnoCard());
-                step = 2;
-              }
-              s.turnIdx = (s.turnIdx + step) % this.players.length;
-              this.syncUnoState();
-            }
-          }
-        };
-
-        this.syncUnoState();
-      }
-
-      drawUnoCard() {
-        const s = this.session;
-        if (s.deck.length === 0) {
-          const cols = ['red', 'yellow', 'green', 'blue'];
-          s.deck.push({ color: cols[Math.floor(Math.random() * 4)], val: String(Math.floor(Math.random() * 10)) });
-        }
-        return s.deck.pop();
-      }
-
-      syncUnoState() {
-        const s = this.session;
-        if (!s || s.type !== 'uno') return;
-        const activeP = this.players[s.turnIdx];
-        this.setWizardLine(`Color Clash 108: ${activeP.name}'s turn! Active color: ${s.activeColor.toUpperCase()}`);
-
-        this.players.forEach((p, idx) => {
-          if (p.clientId) {
-            this.sendToPeer(p.clientId, {
-              type: 'PHONE_VIEW',
-              gameId: 'uno',
-              isMyTurn: idx === s.turnIdx,
-              activePlayerName: activeP.name,
-              topCard: s.topCard,
-              activeColor: s.activeColor,
-              hand: p.hand
-            });
-          }
-        });
-
-        this.renderUnoHostStage();
-
-        if (activeP.isBot) {
-          this.activeTimer = setTimeout(() => {
-            const d = activeP.difficulty || this.aiDifficulty;
-            const playableIndices = activeP.hand
-              .map((c, i) => (c.color === 'wild' || c.color === s.activeColor || c.val === s.topCard.val ? i : -1))
-              .filter(i => i !== -1);
-
-            if (playableIndices.length > 0) {
-              let idx = playableIndices[0];
-              if (d === 'hard' || d === 'expert') {
-                const actionIdx = playableIndices.find(i => ['+2', 'Skip', 'Wild'].includes(activeP.hand[i].val));
-                if (actionIdx !== undefined) idx = actionIdx;
-              }
-              const card = activeP.hand.splice(idx, 1)[0];
-              s.topCard = card;
-
-              if (card.color === 'wild') {
-                if (d === 'hard' || d === 'expert') {
-                  const counts = { red: 0, yellow: 0, green: 0, blue: 0 };
-                  activeP.hand.forEach(c => { if (counts[c.color] !== undefined) counts[c.color]++; });
-                  s.activeColor = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
-                } else {
-                  s.activeColor = ['red', 'yellow', 'green', 'blue'][Math.floor(Math.random() * 4)];
-                }
-              } else {
-                s.activeColor = card.color;
-              }
-
-              sfx.pop();
-              if (activeP.hand.length === 0) {
-                this.concludeAttraction(`${activeP.avatar} ${activeP.name} Wins Color Clash 108!`, 'AI cleared all cards!');
-                return;
-              }
-              let step = 1;
-              if (card.val === 'Skip') step = 2;
-              if (card.val === '+2') {
-                const nextP = this.players[(s.turnIdx + 1) % this.players.length];
-                nextP.hand.push(this.drawUnoCard(), this.drawUnoCard());
-                step = 2;
-              }
-              s.turnIdx = (s.turnIdx + step) % this.players.length;
-            } else {
-              activeP.hand.push(this.drawUnoCard());
-              s.turnIdx = (s.turnIdx + 1) % this.players.length;
-            }
-            this.syncUnoState();
-          }, 950);
-        }
-      }
-
-      renderUnoHostStage() {
-        const s = this.session;
-        const colBg = { red: 'bg-rose-600', yellow: 'bg-amber-400 text-slate-950', green: 'bg-emerald-600', blue: 'bg-blue-600', wild: 'bg-purple-600' };
-        const stage = document.getElementById('stage');
-        stage.innerHTML = `
-          <div class="card-arcane rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto w-full animate-pop text-center">
-            <h2 class="font-arcade text-3xl font-bold text-white mb-4">🃏 Color Clash 108 Table</h2>
-
-            <div class="flex items-center justify-center gap-6 my-5">
-              <div class="w-28 h-40 rounded-2xl border-4 border-white shadow-2xl flex flex-col items-center justify-center ${colBg[s.topCard.color] || 'bg-slate-800'}">
-                <span class="font-arcade text-4xl font-extrabold">${s.topCard.val}</span>
-                <span class="text-xs font-extrabold uppercase mt-1">${s.activeColor}</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-              ${this.players.map((p, i) => `
-                <div class="rounded-2xl p-3 border ${i === s.turnIdx ? 'bg-yellow-400/20 border-yellow-300 ring-2 ring-yellow-300' : 'bg-white/5 border-white/10'}">
-                  <div class="text-3xl">${p.avatar}</div>
-                  <div class="font-bold text-sm truncate">${this.esc(p.name)}</div>
-                  <div class="text-xs font-extrabold text-cyan-300 mt-1">${p.hand.length} Cards</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // =========================================================================
-      // GAME 4: GRANDMASTER CHESS (2-DEVICE CONTROLLER)
-      // =========================================================================
-      startChessHost() {
-        const board = [
-          ['♜','♞','♝','♛','♚','♝','♞','♜'],
-          ['♟','♟','♟','♟','♟','♟','♟','♟'],
-          ['','','','','','','',''],
-          ['','','','','','','',''],
-          ['','','','','','','',''],
-          ['','','','','','','',''],
-          ['♙','♙','♙','♙','♙','♙','♙','♙'],
-          ['♖','♘','♗','♕','♔','♗','♘','♖']
-        ];
-        this.session = { type: 'chess', board, turnIdx: 0 };
-
-        this.onClientAction = (player, payload) => {
-          const s = this.session;
-          if (this.players[s.turnIdx].id !== player.id) return;
-          const { fr, fc, tr, tc } = payload;
-          const piece = s.board[fr]?.[fc];
-          if (!piece) return;
-          const captured = s.board[tr][tc];
-          s.board[tr][tc] = piece;
-          s.board[fr][fc] = '';
-          sfx.pop();
-          if (captured === '♚' || captured === '♔') {
-            this.concludeAttraction(`${player.avatar} ${player.name} Wins Grandmaster Chess!`, 'Captured the Royal King!');
-            return;
-          }
-          s.turnIdx = 1 - s.turnIdx;
-          this.syncChessState();
-        };
-
-        this.syncChessState();
-      }
-
-      syncChessState() {
-        const s = this.session;
-        if (!s || s.type !== 'chess') return;
-        const activeP = this.players[s.turnIdx];
-        this.setWizardLine(`Grandmaster Chess: ${activeP.name}'s (${s.turnIdx === 0 ? 'White' : 'Black'}) move!`);
-
-        this.players.forEach((p, idx) => {
-          if (p.clientId) {
-            this.sendToPeer(p.clientId, {
-              type: 'PHONE_VIEW',
-              gameId: 'chess',
-              isMyTurn: idx === s.turnIdx,
-              side: idx === 0 ? 'White' : 'Black',
-              board: s.board
-            });
-          }
-        });
-
-        this.renderChessHostStage();
-
-        if (activeP.isBot) {
-          this.activeTimer = setTimeout(() => {
-            const d = activeP.difficulty || this.aiDifficulty;
-            const blackPieces = new Set(['♟', '♜', '♞', '♝', '♛', '♚']);
-            const pieceVals = { '♙': 1, '♘': 3, '♗': 3, '♖': 5, '♕': 9, '♔': 100 };
-            const moves = [];
-            for (let r = 0; r < 8; r++) {
-              for (let c = 0; c < 8; c++) {
-                if (blackPieces.has(s.board[r][c])) {
-                  const steps = s.board[r][c] === '♟' ? [[1, 0], [1, -1], [1, 1]] : [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-                  for (const [dr, dc] of steps) {
-                    const nr = r + dr, nc = c + dc;
-                    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !blackPieces.has(s.board[nr][nc])) {
-                      const target = s.board[nr][nc];
-                      if (s.board[r][c] === '♟' && dc !== 0 && !target) continue;
-                      if (s.board[r][c] === '♟' && dc === 0 && target) continue;
-                      let score = target ? (pieceVals[target] || 1) * 10 : 0;
-                      if (nr >= 3 && nr <= 4 && nc >= 2 && nc <= 5) score += 2;
-                      moves.push({ fr: r, fc: c, tr: nr, tc: nc, score });
-                    }
-                  }
-                }
-              }
-            }
-            if (moves.length) {
-              moves.sort((a, b) => b.score - a.score);
-              let pick = moves[0];
-              if (d === 'easy') pick = moves[Math.floor(Math.random() * moves.length)];
-              else if (d === 'medium') pick = moves[Math.floor(Math.random() * Math.min(4, moves.length))];
-              const cap = s.board[pick.tr][pick.tc];
-              s.board[pick.tr][pick.tc] = s.board[pick.fr][pick.fc];
-              s.board[pick.fr][pick.fc] = '';
-              sfx.pop();
-              if (cap === '♔') {
-                this.concludeAttraction(`${activeP.avatar} ${activeP.name} Wins Chess!`, 'Checkmate!');
-                return;
-              }
-            }
-            s.turnIdx = 0;
-            this.syncChessState();
-          }, 800);
-        }
-      }
-
-      renderChessHostStage() {
-        const s = this.session;
-        const stage = document.getElementById('stage');
-        stage.innerHTML = `
-          <div class="card-arcane rounded-3xl p-5 sm:p-7 max-w-xl mx-auto w-full animate-pop text-center">
-            <h2 class="font-wizard text-2xl font-black text-yellow-300 mb-3">♞ Grandmaster Chess Arena</h2>
-            <div class="w-full max-w-[360px] mx-auto aspect-square grid grid-cols-8 grid-rows-8 rounded-2xl overflow-hidden border-4 border-amber-400/60 shadow-2xl">
-              ${s.board.map((row, r) => row.map((cell, c) => `
-                <div class="flex items-center justify-center text-2xl sm:text-3xl ${(r + c) % 2 === 0 ? 'bg-[#f0d9b5] text-slate-950' : 'bg-[#b58863] text-slate-950'}">
-                  ${cell}
-                </div>
-              `).join('')).join('')}
-            </div>
-            <p class="text-xs font-bold text-cyan-300 mt-3">Players move their pieces directly from their phones!</p>
-          </div>
-        `;
-      }
-
-      // =========================================================================
-      // GAME 5: NAVAL STRIKE RADAR (BATTLESHIP ON PHONES)
-      // =========================================================================
-      startBattleshipHost() {
-        const makeGrid = () => {
-          const g = Array.from({ length: 6 }, () => Array.from({ length: 6 }, () => ({ ship: false, shot: false })));
-          let placed = 0;
-          while (placed < 5) {
-            const r = Math.floor(Math.random() * 6);
-            const c = Math.floor(Math.random() * 6);
-            if (!g[r][c].ship) { g[r][c].ship = true; placed++; }
-          }
-          return g;
-        };
-
-        this.session = {
-          type: 'battleship',
-          grids: [makeGrid(), makeGrid()],
-          turnIdx: 0,
-          aiHuntQueue: []
-        };
-
-        this.onClientAction = (player, payload) => {
-          const s = this.session;
-          if (this.players[s.turnIdx].id !== player.id) return;
-          const defIdx = 1 - s.turnIdx;
-          const cell = s.grids[defIdx][payload.r]?.[payload.c];
-          if (!cell || cell.shot) return;
-          cell.shot = true;
-          if (cell.ship) { sfx.success(); this.toast(`💥 ${player.name} scored a DIRECT HIT!`, 'bg-rose-600 border-rose-400'); }
-          else { sfx.click(); }
-
-          const remaining = s.grids[defIdx].flat().filter(x => x.ship && !x.shot).length;
-          if (remaining === 0) {
-            this.concludeAttraction(`${player.avatar} ${player.name} Sunk the Enemy Fleet!`, 'Total Naval Victory!');
-            return;
-          }
-          s.turnIdx = defIdx;
-          this.syncBattleshipState();
-        };
-
-        this.syncBattleshipState();
-      }
-
-      syncBattleshipState() {
-        const s = this.session;
-        if (!s || s.type !== 'battleship') return;
-        const activeP = this.players[s.turnIdx];
-        this.setWizardLine(`Naval Strike Radar: ${activeP.name}'s turn to fire a salvo from their phone!`);
-
-        this.players.forEach((p, idx) => {
-          if (p.clientId) {
-            const enemyGrid = s.grids[1 - idx].map(row => row.map(c => ({ shot: c.shot, hit: c.shot && c.ship })));
-            this.sendToPeer(p.clientId, {
-              type: 'PHONE_VIEW',
-              gameId: 'battleship',
-              isMyTurn: idx === s.turnIdx,
-              enemyGrid,
-              myGrid: s.grids[idx]
-            });
-          }
-        });
-
-        this.renderBattleshipHostStage();
-
-        if (activeP.isBot) {
-          this.activeTimer = setTimeout(() => {
-            const d = activeP.difficulty || this.aiDifficulty;
-            const targetGrid = s.grids[0];
-            s.aiHuntQueue = s.aiHuntQueue.filter(pt => !targetGrid[pt.r][pt.c].shot);
-
-            let pick = null;
-            if (d !== 'easy' && s.aiHuntQueue.length > 0) {
-              pick = s.aiHuntQueue.shift();
-            } else {
-              const open = [];
-              const parity = [];
-              for (let r = 0; r < 6; r++) {
-                for (let c = 0; c < 6; c++) {
-                  if (!targetGrid[r][c].shot) {
-                    open.push({ r, c });
-                    if ((r + c) % 2 === 0) parity.push({ r, c });
-                  }
-                }
-              }
-              const pool = (d === 'expert' && parity.length > 0) ? parity : open;
-              pick = pool[Math.floor(Math.random() * pool.length)];
-            }
-
-            if (pick) {
-              const cell = targetGrid[pick.r][pick.c];
-              cell.shot = true;
-              if (cell.ship && d !== 'easy') {
-                [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
-                  const nr = pick.r + dr, nc = pick.c + dc;
-                  if (nr >= 0 && nr < 6 && nc >= 0 && nc < 6 && !targetGrid[nr][nc].shot) {
-                    s.aiHuntQueue.push({ r: nr, c: nc });
-                  }
-                });
-              }
-            }
-
-            const left = targetGrid.flat().filter(x => x.ship && !x.shot).length;
-            if (left === 0) {
-              this.concludeAttraction(`${activeP.avatar} ${activeP.name} Wins Naval Strike!`, 'All 5 enemy ships sunk!');
-              return;
-            }
-            s.turnIdx = 0;
-            this.syncBattleshipState();
-          }, 850);
-        }
-      }
-
-      renderBattleshipHostStage() {
-        const s = this.session;
-        const stage = document.getElementById('stage');
-        stage.innerHTML = `
-          <div class="card-arcane rounded-3xl p-6 max-w-2xl mx-auto w-full animate-pop text-center">
-            <h2 class="font-arcade text-3xl font-bold text-cyan-300 mb-4">⚓ Naval Strike Command</h2>
-            <div class="grid grid-cols-2 gap-4">
-              ${this.players.map((p, idx) => {
-                const shipsLeft = s.grids[idx].flat().filter(c => c.ship && !c.shot).length;
-                return `
-                  <div class="bg-white/10 rounded-2xl p-4 border ${s.turnIdx === idx ? 'border-yellow-400' : 'border-white/10'}">
-                    <div class="text-4xl mb-1">${p.avatar}</div>
-                    <div class="font-bold text-base">${this.esc(p.name)}</div>
-                    <div class="text-xs font-extrabold text-emerald-300 mt-1">Ships Afloat: ${shipsLeft} / 5</div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-            <p class="text-xs text-purple-200 mt-4">Each player sees their secret fleet and fires coordinates privately on their phone!</p>
-          </div>
-        `;
-      }
-
-      // =========================================================================
-      // GAME 6: NEON TIC-TAC-TOE (2-DEVICE HEAD-TO-HEAD DUEL)
-      // =========================================================================
-      startTicTacToeHost() {
-        this.session = { type: 'tictactoe', board: Array(9).fill(null), turnIdx: 0 };
-
-        this.onClientAction = (player, payload) => {
-          const s = this.session;
-          if (this.players[s.turnIdx].id !== player.id) return;
-          const idx = payload.idx;
-          if (s.board[idx] !== null) return;
-          s.board[idx] = s.turnIdx === 0 ? 'X' : 'O';
-          sfx.pop();
-          this.checkTicTacToeEnd();
-        };
-
-        this.syncTicTacToeState();
-      }
-
-      checkTicTacToeEnd() {
-        const s = this.session;
-        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-        for (const [a, b, c] of wins) {
-          if (s.board[a] && s.board[a] === s.board[b] && s.board[a] === s.board[c]) {
-            const winIdx = s.board[a] === 'X' ? 0 : 1;
-            const winner = this.players[winIdx];
-            this.concludeAttraction(`${winner.avatar} ${winner.name} Wins Tic-Tac-Toe!`, `Three ${s.board[a]}'s in a row!`);
-            return;
-          }
-        }
-        if (s.board.every(x => x !== null)) {
-          this.concludeAttraction("Cat's Game — Draw!", 'Evenly matched wizards!');
-          return;
-        }
-        s.turnIdx = 1 - s.turnIdx;
-        this.syncTicTacToeState();
-      }
-
-      syncTicTacToeState() {
-        const s = this.session;
-        if (!s || s.type !== 'tictactoe') return;
-        const activeP = this.players[s.turnIdx];
-        this.setWizardLine(`Neon Tic-Tac-Toe: ${activeP.name} (${s.turnIdx === 0 ? 'X' : 'O'}) to move!`);
-
-        this.players.forEach((p, idx) => {
-          if (p.clientId) {
-            this.sendToPeer(p.clientId, {
-              type: 'PHONE_VIEW',
-              gameId: 'tictactoe',
-              isMyTurn: idx === s.turnIdx,
-              mark: idx === 0 ? 'X' : 'O',
-              board: s.board
-            });
-          }
-        });
-
-        this.renderTicTacToeHostStage();
-
-        if (activeP.isBot) {
-          this.activeTimer = setTimeout(() => {
-            const d = activeP.difficulty || this.aiDifficulty;
-            const aiMark = s.turnIdx === 0 ? 'X' : 'O';
-            const huMark = aiMark === 'X' ? 'O' : 'X';
-            const empty = s.board.map((v, i) => (v === null ? i : -1)).filter(i => i !== -1);
-            if (!empty.length) return;
-
-            let move = empty[Math.floor(Math.random() * empty.length)];
-            const checkWinBoard = (b, m) => {
-              const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-              return lines.some(([a, x, c]) => b[a] === m && b[x] === m && b[c] === m);
-            };
-
-            if (d === 'expert') {
-              const minimax = (b, isMax) => {
-                if (checkWinBoard(b, aiMark)) return 10;
-                if (checkWinBoard(b, huMark)) return -10;
-                if (b.every(v => v !== null)) return 0;
-                let best = isMax ? -Infinity : Infinity;
-                for (let i = 0; i < 9; i++) {
-                  if (b[i] === null) {
-                    b[i] = isMax ? aiMark : huMark;
-                    const val = minimax(b, !isMax);
-                    b[i] = null;
-                    best = isMax ? Math.max(best, val) : Math.min(best, val);
-                  }
-                }
-                return best;
-              };
-              let bestScore = -Infinity;
-              for (const idx of empty) {
-                s.board[idx] = aiMark;
-                const sc = minimax(s.board, false);
-                s.board[idx] = null;
-                if (sc > bestScore) { bestScore = sc; move = idx; }
-              }
-            } else if (d === 'hard' || (d === 'medium' && Math.random() < 0.6)) {
-              for (const idx of empty) {
-                s.board[idx] = aiMark;
-                if (checkWinBoard(s.board, aiMark)) { move = idx; s.board[idx] = null; break; }
-                s.board[idx] = null;
-              }
-              for (const idx of empty) {
-                s.board[idx] = huMark;
-                if (checkWinBoard(s.board, huMark)) { move = idx; s.board[idx] = null; break; }
-                s.board[idx] = null;
-              }
-            }
-
-            s.board[move] = aiMark;
-            sfx.pop();
-            this.checkTicTacToeEnd();
-          }, 600);
-        }
-      }
-
-      renderTicTacToeHostStage() {
-        const s = this.session;
-        const stage = document.getElementById('stage');
-        stage.innerHTML = `
-          <div class="card-arcane rounded-3xl p-6 max-w-md mx-auto w-full animate-pop text-center">
-            <h2 class="font-arcade text-3xl font-bold text-white mb-4">⚡ Neon Tic-Tac-Toe</h2>
-            <div class="grid grid-cols-3 gap-2.5 aspect-square max-w-[300px] mx-auto">
-              ${s.board.map(val => `
-                <div class="rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center font-arcade text-5xl font-extrabold ${val === 'X' ? 'text-cyan-300' : 'text-pink-400'}">
-                  ${val || ''}
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      // =========================================================================
-      // SHARED ATTRACTION VICTORY CEREMONY
-      // =========================================================================
-      concludeAttraction(headline, subtext) {
-        this.clearTimers();
+      concludeMatch(headline, subtext) {
+        this.matchActive = false;
+        if (this.timer) { clearInterval(this.timer); clearTimeout(this.timer); this.timer = null; }
         sfx.fanfare();
         confetti.launch(130);
         this.setWizardLine(`${headline} — ${subtext}`);
-        this.broadcast({ type: 'MATCH_OVER', headline, subtext });
+        this.broadcastAll({ type: 'MATCH_OVER', headline, subtext });
 
         const stage = document.getElementById('stage');
         stage.innerHTML = `
           <div class="card-arcane rounded-3xl p-7 sm:p-10 max-w-xl mx-auto w-full animate-pop text-center">
             <div class="text-6xl mb-3 animate-bob">👑</div>
-            <h2 class="font-wizard text-3xl sm:text-4xl font-black text-yellow-300">${this.esc(headline)}</h2>
-            <p class="text-base text-cyan-300 font-bold mt-2">${this.esc(subtext)}</p>
-
+            <h2 class="font-arcade text-3xl sm:text-5xl font-bold text-yellow-300">${this.esc(headline)}</h2>
+            <p class="text-sm sm:text-base text-purple-200 mt-2">${this.esc(subtext)}</p>
             <div class="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
-              <button onclick="hub.launchSelectedAttraction()" class="btn-magic pulse-gold px-6 py-4 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-extrabold text-lg">
+              <button onclick="hub.launchSelectedAttraction()" class="btn-magic pulse-gold px-7 py-4 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-extrabold text-lg">
                 🔄 Play Again
               </button>
-              <button onclick="hub.returnToRoomLobby()" class="btn-magic px-6 py-4 rounded-2xl bg-purple-600 text-white font-bold text-lg">
+              <button onclick="hub.returnToRoomLobby()" class="btn-magic px-7 py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-lg">
                 📱 Room ${this.roomCode} Lobby
               </button>
-              <button onclick="hub.goHome()" class="btn-magic px-6 py-4 rounded-2xl bg-white/15 text-white font-bold text-lg">
-                🏰 Fun House Hub
+              <button onclick="hub.goHome()" class="btn-magic px-7 py-4 rounded-2xl bg-purple-600 text-white font-bold text-lg">
+                🏰 Fun House
               </button>
             </div>
           </div>
         `;
       }
 
-      // =========================================================================
-      // PHONE CONTROLLER VIEWS FOR ALL 6 ATTRACTIONS
-      // =========================================================================
-      renderPhoneControllerView(msg) {
+      returnToRoomLobby() {
+        this.matchActive = false;
+        this.broadcastLobbyState();
+        this.renderHostQRWaitingRoom('ready');
+      }
+
+      // -------------------------------------------------------------------------
+      // GAME A: NEON TIC-TAC-TOE (Phone Controllers + Main TV Board)
+      // -------------------------------------------------------------------------
+      startTicTacToe() {
+        this.gameState = {
+          board: Array(9).fill(null),
+          turnIdx: 0,
+          marks: ['X', 'O']
+        };
+        this.syncTicTacToe();
+      }
+
+      syncTicTacToe() {
+        const st = this.gameState;
+        const activeP = this.players[st.turnIdx];
+
+        // Broadcast phone controller UI
+        this.players.forEach((p, idx) => {
+          if (p.clientId) {
+            this.sendToPeer(p.clientId, {
+              type: 'PHONE_VIEW',
+              game: 'tictactoe',
+              myMark: st.marks[idx],
+              isMyTurn: idx === st.turnIdx,
+              board: st.board,
+              turnName: activeP.name
+            });
+          }
+        });
+
+        // Render TV Screen
         const stage = document.getElementById('stage');
-        const headerBar = `
-          <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-2xl px-3.5 py-2 mb-4">
-            <span class="text-xs font-extrabold text-emerald-300">● ROOM ${this.roomCode}</span>
-            <span class="text-xs font-extrabold text-yellow-300">${this.myClientProfile.avatar} ${this.esc(this.myClientProfile.name)}</span>
+        stage.innerHTML = `
+          <div class="card-arcane rounded-3xl p-6 max-w-lg mx-auto w-full animate-pop text-center">
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-bold text-cyan-300">${this.players[0].avatar} ${this.esc(this.players[0].name)} (X)</span>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-yellow-400/20 text-yellow-300">
+                ${activeP.avatar} ${this.esc(activeP.name)}'s Turn
+              </span>
+              <span class="font-bold text-pink-400">${this.players[1].avatar} ${this.esc(this.players[1].name)} (O)</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-xs mx-auto aspect-square">
+              ${st.board.map(cell => `
+                <div class="rounded-2xl bg-white/10 border-2 border-white/15 flex items-center justify-center font-arcade text-5xl font-extrabold ${cell === 'X' ? 'text-cyan-300' : 'text-pink-400'}">
+                  ${cell || ''}
+                </div>
+              `).join('')}
+            </div>
           </div>
         `;
 
-        // 1. PARTYBOX 100 PHONE CONTROLLER
-        if (msg.gameId === 'partybox') {
-          if (msg.phase === 'vote') {
-            stage.innerHTML = `
-              <div class="card-arcane rounded-3xl p-5 max-w-md mx-auto w-full animate-pop">
-                ${headerBar}
-                <h3 class="font-arcade text-2xl font-bold text-yellow-300 mb-3">🗳️ Cast Your Vote!</h3>
-                <div class="space-y-2.5">
-                  ${msg.candidates.map(c => {
-                    const isMe = c.id === this.myClientId;
-                    return `
-                      <button ${isMe ? 'disabled' : ''} onclick="hub.sendPhoneAction({ targetId: '${c.id}' }); hub.renderPhoneLobbyWait('Vote Sent! ✔', 'Watch the main screen for the reveal!')"
-                        class="btn-magic w-full p-4 rounded-2xl border text-left ${isMe ? 'opacity-40 bg-white/5 border-white/10' : 'bg-white/10 border-white/20'}">
-                        ${c.img ? `<img src="${c.img}" class="w-full h-28 object-contain bg-white rounded-xl" />` : `<p class="font-bold text-base text-white">"${this.esc(c.text)}"</p>`}
-                        <span class="text-[11px] text-cyan-300 font-bold">${isMe ? 'Your Entry' : 'Tap to Vote'}</span>
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `;
+        if (activeP.isBot) {
+          this.timer = setTimeout(() => {
+            const empty = st.board.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
+            if (empty.length) {
+              const botLvl = activeP.difficulty || this.aiDifficulty;
+              const botMark = st.marks[st.turnIdx];
+              const oppMark = st.marks[st.turnIdx === 0 ? 1 : 0];
+              const pick = this.chooseTTTBotMove(st.board, empty, botMark, oppMark, botLvl);
+              this.handleTicTacToeAction(st.turnIdx, { cell: pick });
+            }
+          }, 600);
+        }
+      }
+
+      chooseTTTBotMove(board, empty, botMark, oppMark, diff) {
+        if (diff === 'easy') {
+          return empty[Math.floor(Math.random() * empty.length)];
+        }
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const evalBoard = (b) => {
+          for (const [a, c, d] of wins) {
+            if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a] === botMark ? 10 : -10;
+          }
+          return null;
+        };
+        if (diff === 'medium' && Math.random() < 0.45) {
+          return empty[Math.floor(Math.random() * empty.length)];
+        }
+        if (diff === 'hard') {
+          // Win immediately if possible, or block opponent's immediate win, else prefer center/corners
+          for (const idx of empty) {
+            const copy = [...board]; copy[idx] = botMark;
+            if (evalBoard(copy) === 10) return idx;
+          }
+          for (const idx of empty) {
+            const copy = [...board]; copy[idx] = oppMark;
+            if (evalBoard(copy) === -10) return idx;
+          }
+          if (board[4] === null) return 4;
+          const corners = [0, 2, 6, 8].filter(i => board[i] === null);
+          if (corners.length) return corners[Math.floor(Math.random() * corners.length)];
+          return empty[0];
+        }
+        // Expert: Full Minimax solver
+        const minimax = (b, isMax) => {
+          const res = evalBoard(b);
+          if (res !== null) return res;
+          if (b.every(v => v !== null)) return 0;
+          let best = isMax ? -Infinity : Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (b[i] === null) {
+              b[i] = isMax ? botMark : oppMark;
+              const sc = minimax(b, !isMax);
+              b[i] = null;
+              best = isMax ? Math.max(best, sc) : Math.min(best, sc);
+            }
+          }
+          return best;
+        };
+        let bestScore = -Infinity, bestIdx = empty[0];
+        for (const idx of empty) {
+          const copy = [...board]; copy[idx] = botMark;
+          const sc = minimax(copy, false);
+          if (sc > bestScore) { bestScore = sc; bestIdx = idx; }
+        }
+        return bestIdx;
+      }
+
+      handleTicTacToeAction(playerIdx, payload) {
+        const st = this.gameState;
+        if (!st || playerIdx !== st.turnIdx) return;
+        const idx = payload?.cell;
+        if (typeof idx !== 'number' || st.board[idx] !== null) return;
+
+        st.board[idx] = st.marks[playerIdx];
+        sfx.pop();
+
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        for (const [a, b, c] of wins) {
+          if (st.board[a] && st.board[a] === st.board[b] && st.board[a] === st.board[c]) {
+            this.concludeMatch(`${this.players[playerIdx].name} Wins!`, `Three ${st.marks[playerIdx]}'s in a row!`);
             return;
           }
-
-          const g = msg.roundData.game;
-          if (g.cat === 'bluff') {
-            stage.innerHTML = `
-              <div class="card-arcane rounded-3xl p-5 max-w-md mx-auto w-full animate-pop">
-                ${headerBar}
-                <p class="font-arcade text-lg font-bold text-white mb-4">${this.esc(g.prompt)}</p>
-                <input id="pb-phone-txt" type="text" maxlength="65" placeholder="Type your funny bluff..." class="w-full rounded-2xl bg-white/10 border-2 border-pink-400 outline-none px-4 py-3 text-white font-bold mb-4" />
-                <button onclick="const v = document.getElementById('pb-phone-txt').value.trim(); if(v){ hub.sendPhoneAction({ text: v }); hub.renderPhoneLobbyWait('Answer Locked In! 🔒', 'Waiting for other players...'); }"
-                  class="btn-magic w-full py-4 rounded-2xl bg-pink-500 text-white font-extrabold text-lg">Submit Answer ✔</button>
-              </div>
-            `;
-          } else if (g.cat === 'trivia') {
-            const q = msg.roundData.question;
-            stage.innerHTML = `
-              <div class="card-arcane rounded-3xl p-5 max-w-md mx-auto w-full animate-pop">
-                ${headerBar}
-                <p class="font-arcade text-lg font-bold text-white mb-4">${this.esc(q.q)}</p>
-                <div class="space-y-2.5">
-                  ${q.opts.map((opt, idx) => `
-                    <button onclick="hub.sendPhoneAction({ choice: ${idx} }); hub.renderPhoneLobbyWait('Answer Locked! ✔', 'Watch the main screen!')"
-                      class="btn-magic w-full p-4 rounded-2xl bg-white/10 border border-white/20 text-left font-bold text-white">
-                      ${['A', 'B', 'C', 'D'][idx]}. ${this.esc(opt)}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            `;
-          } else if (g.cat === 'draw') {
-            stage.innerHTML = `
-              <div class="card-arcane rounded-3xl p-4 max-w-md mx-auto w-full animate-pop text-center">
-                ${headerBar}
-                <p class="font-arcade text-lg font-bold text-yellow-300 mb-2">${this.esc(g.prompt)}</p>
-                <canvas id="phone-pad" width="320" height="240" class="w-full bg-white rounded-2xl border-2 border-white/30 mb-3"></canvas>
-                <button id="phone-art-send" class="btn-magic w-full py-3.5 rounded-2xl bg-emerald-400 text-slate-950 font-extrabold text-lg">Send Drawing 🎨</button>
-              </div>
-            `;
-            const c = document.getElementById('phone-pad');
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 320, 240);
-            ctx.strokeStyle = '#111827'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-            let drawing = false;
-            const pos = (e) => {
-              const r = c.getBoundingClientRect();
-              const t = e.touches ? e.touches[0] : e;
-              return { x: ((t.clientX - r.left) / r.width) * 320, y: ((t.clientY - r.top) / r.height) * 240 };
-            };
-            c.ontouchstart = c.onmousedown = (e) => { e.preventDefault(); drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-            c.ontouchmove = c.onmousemove = (e) => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
-            window.ontouchend = window.onmouseup = () => { drawing = false; };
-            document.getElementById('phone-art-send').onclick = () => {
-              this.sendPhoneAction({ img: c.toDataURL() });
-              this.renderPhoneLobbyWait('Masterpiece Sent! 🎨', 'Watch the big screen to vote!');
-            };
-          } else {
-            // Quick Reflex Phone Controller
-            let taps = 0;
-            stage.innerHTML = `
-              <div class="card-arcane rounded-3xl p-5 max-w-md mx-auto w-full animate-pop text-center">
-                ${headerBar}
-                <p class="text-sm text-purple-200 mb-3">${this.esc(g.rule)}</p>
-                <button id="pb-tap-btn" class="btn-magic w-full h-44 rounded-3xl bg-gradient-to-br from-amber-400 to-pink-500 text-slate-950 font-arcade text-3xl font-extrabold">
-                  TAP FAST! ⚡
-                </button>
-              </div>
-            `;
-            document.getElementById('pb-tap-btn').onclick = () => { taps++; sfx.pop(); };
-            this.activeTimer = setTimeout(() => {
-              const pts = Math.min(1000, 250 + taps * 28);
-              this.sendPhoneAction({ pts });
-              this.renderPhoneLobbyWait(`Scored ${pts} pts!`, 'Waiting for other players...');
-            }, 5000);
-          }
+        }
+        if (st.board.every(c => c !== null)) {
+          this.concludeMatch(`Draw Game!`, `Neither side gave an inch!`);
           return;
         }
 
-        // 2. TRIVIA MADNESS LIVE! PHONE CONTROLLER
-        if (msg.gameId === 'trivia') {
-          const q = msg.question;
+        st.turnIdx = st.turnIdx === 0 ? 1 : 0;
+        this.syncTicTacToe();
+      }
+
+      // -------------------------------------------------------------------------
+      // GAME B: GRANDMASTER CHESS (2-Phone Controller + Shared Royal TV Board)
+      // -------------------------------------------------------------------------
+      startChess() {
+        this.gameState = {
+          board: [
+            ['bR','bN','bB','bQ','bK','bB','bN','bR'],
+            ['bP','bP','bP','bP','bP','bP','bP','bP'],
+            [null,null,null,null,null,null,null,null],
+            [null,null,null,null,null,null,null,null],
+            [null,null,null,null,null,null,null,null],
+            [null,null,null,null,null,null,null,null],
+            ['wP','wP','wP','wP','wP','wP','wP','wP'],
+            ['wR','wN','wB','wQ','wK','wB','wN','wR']
+          ],
+          turnIdx: 0 // 0 = White, 1 = Black
+        };
+        this.syncChess();
+      }
+
+      getChessLegalMoves(board, side) {
+        const moves = [];
+        const opp = side === 'w' ? 'b' : 'w';
+        const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p || p[0] !== side) continue;
+            const t = p[1];
+            if (t === 'P') {
+              const dir = side === 'w' ? -1 : 1;
+              const startR = side === 'w' ? 6 : 1;
+              if (inB(r + dir, c) && !board[r + dir][c]) {
+                moves.push({ from: [r, c], to: [r + dir, c] });
+                if (r === startR && !board[r + dir * 2][c]) moves.push({ from: [r, c], to: [r + dir * 2, c] });
+              }
+              for (const dc of [-1, 1]) {
+                if (inB(r + dir, c + dc) && board[r + dir][c + dc]?.[0] === opp) {
+                  moves.push({ from: [r, c], to: [r + dir, c + dc] });
+                }
+              }
+            } else if (t === 'N') {
+              for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+                if (inB(r + dr, c + dc) && board[r + dr][c + dc]?.[0] !== side) moves.push({ from: [r, c], to: [r + dr, c + dc] });
+              }
+            } else if (t === 'K') {
+              for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                if ((dr || dc) && inB(r + dr, c + dc) && board[r + dr][c + dc]?.[0] !== side) moves.push({ from: [r, c], to: [r + dr, c + dc] });
+              }
+            } else {
+              const dirs = [];
+              if (t === 'R' || t === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+              if (t === 'B' || t === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+              for (const [dr, dc] of dirs) {
+                let nr = r + dr, nc = c + dc;
+                while (inB(nr, nc)) {
+                  if (!board[nr][nc]) moves.push({ from: [r, c], to: [nr, nc] });
+                  else {
+                    if (board[nr][nc][0] === opp) moves.push({ from: [r, c], to: [nr, nc] });
+                    break;
+                  }
+                  nr += dr; nc += dc;
+                }
+              }
+            }
+          }
+        }
+        return moves;
+      }
+
+      syncChess() {
+        const st = this.gameState;
+        const side = st.turnIdx === 0 ? 'w' : 'b';
+        const activeP = this.players[st.turnIdx];
+        const legal = this.getChessLegalMoves(st.board, side);
+
+        this.players.forEach((p, idx) => {
+          if (p.clientId) {
+            this.sendToPeer(p.clientId, {
+              type: 'PHONE_VIEW',
+              game: 'chess',
+              mySide: idx === 0 ? 'w' : 'b',
+              isMyTurn: idx === st.turnIdx,
+              board: st.board,
+              legalMoves: idx === st.turnIdx ? legal : [],
+              turnName: activeP.name
+            });
+          }
+        });
+
+        const stage = document.getElementById('stage');
+        stage.innerHTML = `
+          <div class="card-arcane rounded-3xl p-4 sm:p-6 max-w-xl mx-auto w-full animate-pop text-center">
+            <div class="flex items-center justify-between mb-3 text-xs sm:text-sm font-bold">
+              <span class="text-white">${this.players[0].avatar} ${this.esc(this.players[0].name)} (White)</span>
+              <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 font-extrabold">
+                ${activeP.avatar} ${this.esc(activeP.name)}'s Turn
+              </span>
+              <span class="text-purple-200">${this.players[1].avatar} ${this.esc(this.players[1].name)} (Black)</span>
+            </div>
+
+            <div class="w-full max-w-[420px] aspect-square mx-auto grid grid-cols-8 grid-rows-8 rounded-2xl overflow-hidden border-4 border-amber-400/60 shadow-2xl">
+              ${st.board.map((row, r) => row.map((p, c) => {
+                const light = (r + c) % 2 === 0;
+                return `
+                  <div class="flex items-center justify-center text-2xl sm:text-4xl select-none ${light ? 'bg-[#f0d9b5] text-slate-950' : 'bg-[#b58863] text-slate-950'}">
+                    ${p ? CHESS_SYMBOLS[p] : ''}
+                  </div>
+                `;
+              }).join('')).join('')}
+            </div>
+          </div>
+        `;
+
+        if (activeP.isBot) {
+          this.timer = setTimeout(() => {
+            if (legal.length === 0) {
+              this.concludeMatch(`${this.players[st.turnIdx === 0 ? 1 : 0].name} Wins!`, 'No legal moves remaining!');
+              return;
+            }
+            const botLvl = activeP.difficulty || this.aiDifficulty;
+            const pick = this.chooseChessBotMove(st.board, legal, side, botLvl);
+            this.handleChessAction(st.turnIdx, pick);
+          }, 700);
+        }
+      }
+
+      chooseChessBotMove(board, legal, side, diff) {
+        const vals = { P: 10, N: 32, B: 33, R: 50, Q: 90, K: 900 };
+        const opp = side === 'w' ? 'b' : 'w';
+        const evalBoard = (b) => {
+          let score = 0;
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const p = b[r][c];
+              if (!p) continue;
+              const centerBonus = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 2 : 0;
+              const v = (vals[p[1]] || 0) + centerBonus;
+              score += p[0] === side ? v : -v;
+            }
+          }
+          return score;
+        };
+        const applySim = (b, m) => {
+          const copy = b.map(row => [...row]);
+          const piece = copy[m.from[0]][m.from[1]];
+          copy[m.to[0]][m.to[1]] = (piece[1] === 'P' && (m.to[0] === 0 || m.to[0] === 7)) ? (piece[0] + 'Q') : piece;
+          copy[m.from[0]][m.from[1]] = null;
+          return copy;
+        };
+
+        if (diff === 'easy') {
+          return legal[Math.floor(Math.random() * legal.length)];
+        }
+        if (diff === 'medium') {
+          const captures = legal.filter(m => board[m.to[0]][m.to[1]]);
+          if (captures.length && Math.random() < 0.7) {
+            captures.sort((a, b) => (vals[board[b.to[0]][b.to[1]]?.[1]] || 0) - (vals[board[a.to[0]][a.to[1]]?.[1]] || 0));
+            return captures[0];
+          }
+          return legal[Math.floor(Math.random() * legal.length)];
+        }
+
+        // Hard (depth 2) vs Expert (depth 3 with alpha-beta)
+        const maxDepth = diff === 'expert' ? 3 : 2;
+        const search = (b, depth, alpha, beta, isMax) => {
+          if (depth === 0) return evalBoard(b);
+          const curSide = isMax ? side : opp;
+          const moves = this.getChessLegalMoves(b, curSide);
+          if (moves.length === 0) return isMax ? -9999 : 9999;
+          if (isMax) {
+            let best = -Infinity;
+            for (const m of moves) {
+              best = Math.max(best, search(applySim(b, m), depth - 1, alpha, beta, false));
+              alpha = Math.max(alpha, best);
+              if (beta <= alpha) break;
+            }
+            return best;
+          } else {
+            let best = Infinity;
+            for (const m of moves) {
+              best = Math.min(best, search(applySim(b, m), depth - 1, alpha, beta, true));
+              beta = Math.min(beta, best);
+              if (beta <= alpha) break;
+            }
+            return best;
+          }
+        };
+
+        let bestMove = legal[0], bestVal = -Infinity;
+        for (const m of legal) {
+          const sc = search(applySim(st.board, m), maxDepth - 1, -Infinity, Infinity, false);
+          if (sc > bestVal) { bestVal = sc; bestMove = m; }
+        }
+        return bestMove;
+      }
+
+      handleChessAction(playerIdx, payload) {
+        const st = this.gameState;
+        if (!st || playerIdx !== st.turnIdx || !payload?.from || !payload?.to) return;
+        const [fr, fc] = payload.from;
+        const [tr, tc] = payload.to;
+        const piece = st.board[fr]?.[fc];
+        const side = playerIdx === 0 ? 'w' : 'b';
+        if (!piece || piece[0] !== side) return;
+
+        const target = st.board[tr]?.[tc];
+        st.board[tr][tc] = (piece[1] === 'P' && (tr === 0 || tr === 7)) ? (side + 'Q') : piece;
+        st.board[fr][fc] = null;
+        sfx.pop();
+
+        if (target && target[1] === 'K') {
+          this.concludeMatch(`${this.players[playerIdx].name} Wins!`, 'Captured the Royal King!');
+          return;
+        }
+
+        st.turnIdx = st.turnIdx === 0 ? 1 : 0;
+        this.syncChess();
+      }
+
+      // -------------------------------------------------------------------------
+      // GAME C: NAVAL STRIKE RADAR (Private Phone Fleet Deployment + Salvo Firing)
+      // -------------------------------------------------------------------------
+      startBattleship() {
+        const buildFleet = () => {
+          const board = Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => ({ ship: null, shot: null })));
+          const ships = FLEET_SHIPS.map(s => ({ ...s, hits: 0, sunk: false }));
+          ships.forEach(sh => {
+            let placed = false;
+            while (!placed) {
+              const horiz = Math.random() < 0.5;
+              const r = Math.floor(Math.random() * 10);
+              const c = Math.floor(Math.random() * 10);
+              let ok = true;
+              for (let i = 0; i < sh.size; i++) {
+                const nr = horiz ? r : r + i, nc = horiz ? c + i : c;
+                if (nr >= 10 || nc >= 10 || board[nr][nc].ship) { ok = false; break; }
+              }
+              if (ok) {
+                for (let i = 0; i < sh.size; i++) {
+                  const nr = horiz ? r : r + i, nc = horiz ? c + i : c;
+                  board[nr][nc].ship = sh.id;
+                }
+                placed = true;
+              }
+            }
+          });
+          return { board, ships };
+        };
+
+        this.gameState = {
+          fleets: [buildFleet(), buildFleet()],
+          turnIdx: 0,
+          lastLog: 'Fleets deployed! Fire the opening salvo from your phones!'
+        };
+        this.syncBattleship();
+      }
+
+      syncBattleship() {
+        const st = this.gameState;
+        const activeP = this.players[st.turnIdx];
+
+        this.players.forEach((p, idx) => {
+          if (p.clientId) {
+            const enemyIdx = idx === 0 ? 1 : 0;
+            this.sendToPeer(p.clientId, {
+              type: 'PHONE_VIEW',
+              game: 'battleship',
+              isMyTurn: idx === st.turnIdx,
+              myBoard: st.fleets[idx].board,
+              enemyRadar: st.fleets[enemyIdx].board.map(row => row.map(cell => cell.shot)),
+              enemyShipsLeft: st.fleets[enemyIdx].ships.filter(s => !s.sunk).length,
+              turnName: activeP.name,
+              lastLog: st.lastLog
+            });
+          }
+        });
+
+        const stage = document.getElementById('stage');
+        stage.innerHTML = `
+          <div class="card-arcane rounded-3xl p-6 max-w-3xl mx-auto w-full animate-pop text-center">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 mb-1">⚓ Naval Strike Telemetry</div>
+            <h2 class="font-arcade text-2xl sm:text-3xl font-bold text-white mb-2">
+              ${activeP.avatar} ${this.esc(activeP.name)}'s Salvo
+            </h2>
+            <p class="text-sm text-amber-300 font-bold mb-5">${this.esc(st.lastLog)}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${this.players.map((p, idx) => {
+                const fl = st.fleets[idx];
+                return `
+                  <div class="bg-white/5 border border-white/15 rounded-2xl p-4">
+                    <div class="font-bold text-lg text-white mb-2">${p.avatar} ${this.esc(p.name)}</div>
+                    <div class="flex flex-wrap justify-center gap-1.5">
+                      ${fl.ships.map(s => `
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${s.sunk ? 'bg-rose-500/30 text-rose-300 line-through' : 'bg-emerald-500/20 text-emerald-300'}">
+                          ${s.name} (${s.size})
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        if (activeP.isBot) {
+          this.timer = setTimeout(() => {
+            const enemyBoard = st.fleets[st.turnIdx === 0 ? 1 : 0].board;
+            const botLvl = activeP.difficulty || this.aiDifficulty;
+            const shot = this.chooseBattleshipBotShot(enemyBoard, botLvl);
+            if (shot) {
+              this.handleBattleshipAction(st.turnIdx, shot);
+            }
+          }, 750);
+        }
+      }
+
+      chooseBattleshipBotShot(enemyBoard, diff) {
+        const open = [];
+        const parity = [];
+        const adjacentToHits = [];
+        const alignedTargets = [];
+
+        for (let r = 0; r < 10; r++) {
+          for (let c = 0; c < 10; c++) {
+            if (!enemyBoard[r][c].shot) {
+              open.push({ r, c });
+              if ((r + c) % 2 === 0) parity.push({ r, c });
+              // Check orthogonal neighbors for existing hits
+              const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+              for (const [dr, dc] of dirs) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10 && enemyBoard[nr][nc].shot === 'hit') {
+                  adjacentToHits.push({ r, c });
+                  // Check if there is a second hit continuing the line (ship axis alignment)
+                  const nr2 = nr + dr, nc2 = nc + dc;
+                  if (nr2 >= 0 && nr2 < 10 && nc2 >= 0 && nc2 < 10 && enemyBoard[nr2][nc2].shot === 'hit') {
+                    alignedTargets.push({ r, c });
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (!open.length) return null;
+        if (diff === 'easy') {
+          return open[Math.floor(Math.random() * open.length)];
+        }
+        if (diff === 'expert' && alignedTargets.length) {
+          return alignedTargets[Math.floor(Math.random() * alignedTargets.length)];
+        }
+        if ((diff === 'medium' || diff === 'hard' || diff === 'expert') && adjacentToHits.length) {
+          return adjacentToHits[Math.floor(Math.random() * adjacentToHits.length)];
+        }
+        if ((diff === 'hard' || diff === 'expert') && parity.length) {
+          return parity[Math.floor(Math.random() * parity.length)];
+        }
+        return open[Math.floor(Math.random() * open.length)];
+      }
+
+      handleBattleshipAction(playerIdx, payload) {
+        const st = this.gameState;
+        if (!st || playerIdx !== st.turnIdx) return;
+        const { r, c } = payload || {};
+        if (typeof r !== 'number' || typeof c !== 'number') return;
+
+        const defenderIdx = playerIdx === 0 ? 1 : 0;
+        const defenderFleet = st.fleets[defenderIdx];
+        const cell = defenderFleet.board[r]?.[c];
+        if (!cell || cell.shot) return;
+
+        const coord = `${'ABCDEFGHIJ'[c]}${r + 1}`;
+        if (cell.ship) {
+          cell.shot = 'hit';
+          const sh = defenderFleet.ships.find(s => s.id === cell.ship);
+          sh.hits++;
+          if (sh.hits >= sh.size) {
+            sh.sunk = true;
+            st.lastLog = `💥 ${this.players[playerIdx].name} fired at ${coord} — SUNK ${this.players[defenderIdx].name}'s ${sh.name}!`;
+          } else {
+            st.lastLog = `🔥 ${this.players[playerIdx].name} fired at ${coord} — DIRECT HIT!`;
+          }
+          sfx.sparkle();
+        } else {
+          cell.shot = 'miss';
+          st.lastLog = `💦 ${this.players[playerIdx].name} fired at ${coord} — Splash (Miss).`;
+          sfx.click();
+        }
+
+        if (defenderFleet.ships.every(s => s.sunk)) {
+          this.concludeMatch(`${this.players[playerIdx].name} Wins!`, `All 5 enemy warships destroyed!`);
+          return;
+        }
+
+        st.turnIdx = defenderIdx;
+        this.syncBattleship();
+      }
+
+      // -------------------------------------------------------------------------
+      // GAME D: COLOR CLASH 108 (Secret Hands on Phones + Shared TV Discard Pile)
+      // -------------------------------------------------------------------------
+      startColorClash() {
+        const buildDeck = () => {
+          const d = [];
+          for (const col of UNO_COLORS) {
+            d.push({ color: col, val: '0' });
+            for (let n = 1; n <= 9; n++) { d.push({ color: col, val: String(n) }); d.push({ color: col, val: String(n) }); }
+            for (const act of ['Skip', 'Reverse', '+2']) { d.push({ color: col, val: act }); d.push({ color: col, val: act }); }
+          }
+          for (let i = 0; i < 4; i++) { d.push({ color: 'wild', val: 'Wild' }); d.push({ color: 'wild', val: '+4' }); }
+          return d.sort(() => Math.random() - 0.5);
+        };
+
+        const deck = buildDeck();
+        const hands = this.players.map(() => deck.splice(0, 7));
+        let top = deck.pop();
+        while (top.color === 'wild') { deck.unshift(top); top = deck.pop(); }
+
+        this.gameState = {
+          deck,
+          hands,
+          topCard: top,
+          activeColor: top.color,
+          turnIdx: 0,
+          dir: 1
+        };
+        this.syncColorClash();
+      }
+
+      isUnoPlayable(card, top, activeCol) {
+        return card.color === 'wild' || card.color === activeCol || card.val === top.val;
+      }
+
+      syncColorClash() {
+        const st = this.gameState;
+        const activeP = this.players[st.turnIdx];
+        const colStyle = UNO_STYLES[st.activeColor] || UNO_STYLES.red;
+
+        this.players.forEach((p, idx) => {
+          if (p.clientId) {
+            this.sendToPeer(p.clientId, {
+              type: 'PHONE_VIEW',
+              game: 'uno',
+              isMyTurn: idx === st.turnIdx,
+              myHand: st.hands[idx],
+              topCard: st.topCard,
+              activeColor: st.activeColor,
+              turnName: activeP.name
+            });
+          }
+        });
+
+        const stage = document.getElementById('stage');
+        stage.innerHTML = `
+          <div class="card-arcane rounded-3xl p-6 max-w-3xl mx-auto w-full animate-pop text-center">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+              ${this.players.map((p, i) => `
+                <div class="rounded-2xl p-3 border ${i === st.turnIdx ? 'bg-yellow-400/20 border-yellow-300' : 'bg-white/5 border-white/10'}">
+                  <div class="text-2xl">${p.avatar}</div>
+                  <div class="font-bold text-xs text-white truncate">${this.esc(p.name)}</div>
+                  <div class="text-xs font-extrabold text-cyan-300">${st.hands[i].length} cards</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase mb-3 ${colStyle.pill}">
+              Active Color: ${colStyle.name}
+            </div>
+
+            <div class="w-28 h-40 mx-auto rounded-2xl border-4 border-white shadow-2xl flex items-center justify-center font-arcade text-3xl font-extrabold text-white ${UNO_STYLES[st.topCard.color].bg}">
+              ${st.topCard.val}
+            </div>
+            <p class="text-sm font-bold text-yellow-300 mt-4">${activeP.avatar} ${this.esc(activeP.name)}'s Turn</p>
+          </div>
+        `;
+
+        if (activeP.isBot) {
+          this.timer = setTimeout(() => {
+            const hand = st.hands[st.turnIdx];
+            const botLvl = activeP.difficulty || this.aiDifficulty;
+            const playable = hand.map((c, i) => this.isUnoPlayable(c, st.topCard, st.activeColor) ? i : -1).filter(i => i !== -1);
+            if (playable.length) {
+              const pickIdx = this.chooseUnoBotCard(st, st.turnIdx, playable, botLvl);
+              const bestColor = this.chooseUnoBotWildColor(st, st.turnIdx, botLvl);
+              this.handleUnoAction(st.turnIdx, { action: 'play', cardIdx: pickIdx, chosenColor: bestColor });
+            } else {
+              this.handleUnoAction(st.turnIdx, { action: 'draw' });
+            }
+          }, 800);
+        }
+      }
+
+      chooseUnoBotCard(st, botIdx, playableIndices, diff) {
+        const hand = st.hands[botIdx];
+        if (diff === 'easy') {
+          return playableIndices[Math.floor(Math.random() * playableIndices.length)];
+        }
+        const n = this.players.length;
+        const nextIdx = (botIdx + st.dir + n * 4) % n;
+        const nextLow = st.hands[nextIdx].length <= 2;
+
+        // Hard & Expert save +2 / Skip / Reverse / +4 to stop rivals close to winning
+        if ((diff === 'hard' || diff === 'expert') && nextLow) {
+          const attack = playableIndices.find(i => ['+4', '+2', 'Skip', 'Reverse'].includes(hand[i].val));
+          if (attack !== undefined) return attack;
+        }
+        if (diff === 'expert') {
+          // Prefer matching color non-wilds first, saving Wilds for emergencies
+          const colored = playableIndices.filter(i => hand[i].color !== 'wild');
+          if (colored.length) {
+            colored.sort((a, b) => {
+              const countA = hand.filter(c => c.color === hand[a].color).length;
+              const countB = hand.filter(c => c.color === hand[b].color).length;
+              return countB - countA;
+            });
+            return colored[0];
+          }
+        }
+        const nonWild = playableIndices.find(i => hand[i].color !== 'wild');
+        return nonWild !== undefined ? nonWild : playableIndices[0];
+      }
+
+      chooseUnoBotWildColor(st, botIdx, diff) {
+        if (diff === 'easy') return UNO_COLORS[Math.floor(Math.random() * 4)];
+        const hand = st.hands[botIdx];
+        let bestCol = 'red', bestCnt = -1;
+        for (const col of UNO_COLORS) {
+          const cnt = hand.filter(c => c.color === col).length;
+          if (cnt > bestCnt) { bestCnt = cnt; bestCol = col; }
+        }
+        return bestCol;
+      }
+
+      handleUnoAction(playerIdx, payload) {
+        const st = this.gameState;
+        if (!st || playerIdx !== st.turnIdx) return;
+        const hand = st.hands[playerIdx];
+        const n = this.players.length;
+
+        if (payload?.action === 'draw') {
+          if (st.deck.length === 0) st.deck.push({ color: 'red', val: '5' }, { color: 'blue', val: '7' });
+          hand.push(st.deck.pop());
+          sfx.click();
+          st.turnIdx = (st.turnIdx + st.dir + n * 4) % n;
+          this.syncColorClash();
+          return;
+        }
+
+        if (payload?.action === 'play') {
+          const card = hand[payload.cardIdx];
+          if (!card || !this.isUnoPlayable(card, st.topCard, st.activeColor)) return;
+          hand.splice(payload.cardIdx, 1);
+          st.topCard = card;
+          st.activeColor = card.color === 'wild' ? (payload.chosenColor || 'red') : card.color;
+          sfx.pop();
+
+          if (hand.length === 0) {
+            this.concludeMatch(`${this.players[playerIdx].name} Wins!`, 'Emptied their hand first!');
+            return;
+          }
+
+          let step = 1;
+          if (card.val === 'Reverse') st.dir *= -1;
+          else if (card.val === 'Skip') step = 2;
+          else if (card.val === '+2') {
+            const victim = (st.turnIdx + st.dir + n * 4) % n;
+            if (st.deck.length >= 2) st.hands[victim].push(st.deck.pop(), st.deck.pop());
+            step = 2;
+          } else if (card.val === '+4') {
+            const victim = (st.turnIdx + st.dir + n * 4) % n;
+            for (let i = 0; i < 4 && st.deck.length; i++) st.hands[victim].push(st.deck.pop());
+            step = 2;
+          }
+
+          st.turnIdx = (st.turnIdx + step * st.dir + n * 4) % n;
+          this.syncColorClash();
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // GAME E: TRIVIA MADNESS LIVE! (Phone Buzzers + Main TV Scoreboard)
+      // -------------------------------------------------------------------------
+      startTriviaMadness() {
+        const questions = [
+          { cat: '🌍 Geography', q: 'What is the capital city of Australia?', opts: ['Canberra', 'Sydney', 'Melbourne', 'Perth'], ans: 0 },
+          { cat: '🔬 Science', q: 'How many hearts does an octopus have?', opts: ['3', '1', '2', '8'], ans: 0 },
+          { cat: '🎬 Movies', q: 'Which video game hero was originally named "Jumpman"?', opts: ['Mario', 'Sonic', 'Link', 'Crash'], ans: 0 },
+          { cat: '🏛️ History', q: 'In what year did Apollo 11 land on the Moon?', opts: ['1969', '1965', '1972', '1959'], ans: 0 },
+          { cat: '🎨 Art', q: 'Who painted "The Starry Night"?', opts: ['Vincent van Gogh', 'Claude Monet', 'Pablo Picasso', 'Salvador Dalí'], ans: 0 }
+        ];
+        this.gameState = {
+          questions,
+          qIdx: 0,
+          scores: this.players.map(() => 0),
+          answers: {}
+        };
+        this.syncTrivia();
+      }
+
+      syncTrivia() {
+        const st = this.gameState;
+        if (st.qIdx >= st.questions.length) {
+          let bestIdx = 0;
+          st.scores.forEach((sc, i) => { if (sc > st.scores[bestIdx]) bestIdx = i; });
+          this.concludeMatch(`${this.players[bestIdx].name} Wins!`, `Champion with ${st.scores[bestIdx]} Trivia Points!`);
+          return;
+        }
+
+        const qObj = st.questions[st.qIdx];
+        st.answers = {};
+        const botAccMap = { easy: 0.35, medium: 0.60, hard: 0.80, expert: 0.92 };
+        this.players.forEach((p, idx) => {
+          if (p.isBot) {
+            const acc = botAccMap[p.difficulty || this.aiDifficulty] || 0.6;
+            st.answers[idx] = Math.random() < acc ? qObj.ans : (qObj.ans + 1) % 4;
+          } else if (p.clientId) {
+            this.sendToPeer(p.clientId, {
+              type: 'PHONE_VIEW',
+              game: 'trivia',
+              qNum: st.qIdx + 1,
+              totalQ: st.questions.length,
+              question: qObj,
+              answered: false
+            });
+          }
+        });
+
+        this.renderTriviaHostScreen();
+        if (this.players.every((_, i) => st.answers[i] !== undefined)) {
+          this.timer = setTimeout(() => this.evaluateTriviaRound(), 1000);
+        }
+      }
+
+      renderTriviaHostScreen() {
+        const st = this.gameState;
+        const qObj = st.questions[st.qIdx];
+        const stage = document.getElementById('stage');
+        stage.innerHTML = `
+          <div class="card-arcane rounded-3xl p-6 max-w-3xl mx-auto w-full animate-pop text-center">
+            <span class="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300">
+              Question ${st.qIdx + 1} / ${st.questions.length} • ${qObj.cat}
+            </span>
+            <h2 class="font-arcade text-2xl sm:text-4xl font-bold text-white my-4">${this.esc(qObj.q)}</h2>
+            <p class="text-xs text-purple-200 mb-5">Tap A, B, C, or D on your phone controllers!</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${this.players.map((p, i) => {
+                const done = st.answers[i] !== undefined;
+                return `
+                  <div class="rounded-2xl p-3 border ${done ? 'bg-emerald-500/20 border-emerald-400' : 'bg-white/5 border-white/15'}">
+                    <div class="text-2xl">${p.avatar}</div>
+                    <div class="font-bold text-xs text-white truncate">${this.esc(p.name)}</div>
+                    <div class="text-xs font-extrabold text-yellow-300">${st.scores[i]} pts</div>
+                    <div class="text-[10px] font-bold mt-1 ${done ? 'text-emerald-300' : 'text-amber-300'}">${done ? '✔ LOCKED' : '⏳ ANSWERING'}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      handleTriviaAction(playerIdx, payload) {
+        const st = this.gameState;
+        if (!st || st.answers[playerIdx] !== undefined) return;
+        st.answers[playerIdx] = payload?.choice;
+        sfx.pop();
+        this.renderTriviaHostScreen();
+        if (this.players.every((_, i) => st.answers[i] !== undefined)) {
+          setTimeout(() => this.evaluateTriviaRound(), 500);
+        }
+      }
+
+      evaluateTriviaRound() {
+        const st = this.gameState;
+        const qObj = st.questions[st.qIdx];
+        this.players.forEach((p, i) => {
+          if (st.answers[i] === qObj.ans) st.scores[i] += 250;
+        });
+        sfx.sparkle();
+        this.toast(`Correct Answer: ${qObj.opts[qObj.ans]}!`, 'bg-emerald-600 border-emerald-400');
+        st.qIdx++;
+        this.syncTrivia();
+      }
+
+      // -------------------------------------------------------------------------
+      // GAME F: PARTYBOX 100 (Mini-Game Gauntlet via Phone Controllers)
+      // -------------------------------------------------------------------------
+      startPartyBox100() {
+        const rounds = [
+          { type: 'mash', title: '🔥 Turbo Button Mash (6s)', prompt: 'Smash the TURBO button on your phone as fast as possible!' },
+          { type: 'bluff', title: '🤥 Fibbage Bluff', prompt: 'In Switzerland, it is illegal to own just ONE _____ because they get lonely.' },
+          { type: 'stopclock', title: '⏱️ Stop the Clock at 5.00s', prompt: 'Tap STOP on your phone as close to 5.00 seconds as possible!' }
+        ];
+        this.gameState = {
+          rounds,
+          rIdx: 0,
+          scores: this.players.map(() => 0),
+          subs: {}
+        };
+        this.syncPartyBox();
+      }
+
+      syncPartyBox() {
+        const st = this.gameState;
+        if (st.rIdx >= st.rounds.length) {
+          let bestIdx = 0;
+          st.scores.forEach((sc, i) => { if (sc > st.scores[bestIdx]) bestIdx = i; });
+          this.concludeMatch(`${this.players[bestIdx].name} Wins PartyBox 100!`, `Champion with ${st.scores[bestIdx]} pts!`);
+          return;
+        }
+
+        const rnd = st.rounds[st.rIdx];
+        st.subs = {};
+        const botRangeMap = {
+          easy:   { min: 250, span: 220 },
+          medium: { min: 480, span: 280 },
+          hard:   { min: 680, span: 220 },
+          expert: { min: 820, span: 150 }
+        };
+        this.players.forEach((p, i) => {
+          if (p.isBot) {
+            const rng = botRangeMap[p.difficulty || this.aiDifficulty] || botRangeMap.medium;
+            st.subs[i] = { pts: rng.min + Math.floor(Math.random() * rng.span), text: 'Goldfish' };
+          } else if (p.clientId) {
+            this.sendToPeer(p.clientId, {
+              type: 'PHONE_VIEW',
+              game: 'partybox',
+              round: rnd
+            });
+          }
+        });
+
+        this.renderPartyBoxHost();
+        if (this.players.every((_, i) => st.subs[i] !== undefined)) {
+          this.timer = setTimeout(() => this.finishPartyBoxRound(), 1100);
+        }
+      }
+
+      renderPartyBoxHost() {
+        const st = this.gameState;
+        const rnd = st.rounds[st.rIdx];
+        const stage = document.getElementById('stage');
+        stage.innerHTML = `
+          <div class="card-arcane rounded-3xl p-6 max-w-3xl mx-auto w-full animate-pop text-center">
+            <span class="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-pink-500/20 text-pink-300">
+              PartyBox Round ${st.rIdx + 1} / ${st.rounds.length}
+            </span>
+            <h2 class="font-arcade text-2xl sm:text-4xl font-bold text-white my-3">${this.esc(rnd.title)}</h2>
+            <p class="text-sm text-purple-200 mb-5">${this.esc(rnd.prompt)}</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${this.players.map((p, i) => {
+                const done = st.subs[i] !== undefined;
+                return `
+                  <div class="rounded-2xl p-3 border ${done ? 'bg-emerald-500/20 border-emerald-400' : 'bg-white/5 border-white/15'}">
+                    <div class="text-2xl">${p.avatar}</div>
+                    <div class="font-bold text-xs text-white truncate">${this.esc(p.name)}</div>
+                    <div class="text-xs font-extrabold text-yellow-300">${st.scores[i]} pts</div>
+                    <div class="text-[10px] font-bold mt-1 ${done ? 'text-emerald-300' : 'text-amber-300'}">${done ? '✔ SUBMITTED' : '⏳ PLAYING'}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      handlePartyBoxAction(playerIdx, payload) {
+        const st = this.gameState;
+        if (!st || st.subs[playerIdx] !== undefined) return;
+        st.subs[playerIdx] = { pts: payload?.pts || 500, text: payload?.text || '' };
+        sfx.pop();
+        this.renderPartyBoxHost();
+        if (this.players.every((_, i) => st.subs[i] !== undefined)) {
+          setTimeout(() => this.finishPartyBoxRound(), 500);
+        }
+      }
+
+      finishPartyBoxRound() {
+        const st = this.gameState;
+        this.players.forEach((_, i) => { st.scores[i] += st.subs[i]?.pts || 300; });
+        sfx.sparkle();
+        st.rIdx++;
+        this.syncPartyBox();
+      }
+
+      // =========================================================================
+      // PHONE CONTROLLER RENDERERS (FOR ALL 6 GAMES)
+      // =========================================================================
+      renderPhoneControllerView(msg) {
+        const stage = document.getElementById('stage');
+
+        // 1. Tic-Tac-Toe Phone Pad
+        if (msg.game === 'tictactoe') {
           stage.innerHTML = `
-            <div class="card-arcane rounded-3xl p-5 max-w-md mx-auto w-full animate-pop">
-              ${headerBar}
-              <div class="text-xs font-extrabold uppercase text-cyan-300 mb-1">Round ${msg.round} • ${this.esc(msg.catName)}</div>
-              <p class="font-arcade text-lg font-bold text-white mb-4">${this.esc(q.q)}</p>
-              <div class="space-y-2.5">
-                ${q.opts.map((opt, idx) => `
-                  <button onclick="hub.sendPhoneAction({ choice: ${idx} }); hub.renderPhoneLobbyWait('Answer Locked In! 🔒', 'Watch the main screen!')"
-                    class="btn-magic w-full p-4 rounded-2xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 text-left font-bold text-white">
-                    ${['A', 'B', 'C', 'D'][idx]}. ${this.esc(opt)}
+            <div class="card-arcane rounded-3xl p-5 max-w-sm mx-auto w-full animate-pop text-center">
+              <div class="text-xs font-extrabold uppercase text-cyan-300 mb-1">You are <span class="text-yellow-300">${msg.myMark}</span></div>
+              <h3 class="font-arcade text-2xl font-bold text-white mb-4">
+                ${msg.isMyTurn ? '⭐ Your Turn!' : `Waiting for ${this.esc(msg.turnName)}...`}
+              </h3>
+              <div class="grid grid-cols-3 gap-2.5 aspect-square">
+                ${msg.board.map((cell, i) => `
+                  <button ${msg.isMyTurn && cell === null ? `onclick="hub.sendPhoneAction({ cell: ${i} })"` : 'disabled'}
+                    class="btn-magic rounded-2xl bg-white/10 border-2 border-white/15 font-arcade text-4xl font-extrabold ${cell === 'X' ? 'text-cyan-300' : 'text-pink-400'}">
+                    ${cell || ''}
                   </button>
                 `).join('')}
               </div>
@@ -2464,30 +2315,68 @@
           return;
         }
 
-        // 3. COLOR CLASH 108 PHONE HAND CONTROLLER
-        if (msg.gameId === 'uno') {
-          const colMap = { red: 'bg-rose-600', yellow: 'bg-amber-400 text-slate-950', green: 'bg-emerald-600', blue: 'bg-blue-600', wild: 'bg-purple-600' };
+        // 2. Chess Phone Controller
+        if (msg.game === 'chess') {
+          this._phoneChessState = msg;
+          this._phoneChessSel = null;
+          this.renderPhoneChessBoard();
+          return;
+        }
+
+        // 3. Battleship Phone Radar
+        if (msg.game === 'battleship') {
           stage.innerHTML = `
-            <div class="card-arcane rounded-3xl p-4 max-w-md mx-auto w-full animate-pop">
-              ${headerBar}
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-extrabold uppercase px-3 py-1 rounded-full ${colMap[msg.activeColor]}">Color: ${msg.activeColor}</span>
-                <span class="text-xs font-extrabold ${msg.isMyTurn ? 'text-yellow-300 animate-pulse' : 'text-purple-200'}">
-                  ${msg.isMyTurn ? '⭐ YOUR TURN!' : `${this.esc(msg.activePlayerName)}'s Turn`}
-                </span>
+            <div class="card-arcane rounded-3xl p-4 max-w-md mx-auto w-full animate-pop text-center">
+              <div class="text-xs font-extrabold uppercase text-cyan-300">Enemy Ships Left: ${msg.enemyShipsLeft}/5</div>
+              <h3 class="font-arcade text-xl font-bold text-yellow-300 my-1">
+                ${msg.isMyTurn ? '🎯 Tap Radar to Fire Salvo!' : `Waiting for ${this.esc(msg.turnName)}...`}
+              </h3>
+              <p class="text-[11px] text-purple-200 mb-3">${this.esc(msg.lastLog)}</p>
+
+              <div class="grid grid-cols-10 gap-1 max-w-xs mx-auto mb-3">
+                ${msg.enemyRadar.map((row, r) => row.map((shot, c) => `
+                  <button ${msg.isMyTurn && !shot ? `onclick="hub.sendPhoneAction({ r: ${r}, c: ${c} })"` : 'disabled'}
+                    class="sea-cell rounded text-xs font-bold flex items-center justify-center ${shot === 'hit' ? 'bg-rose-500/50 border-rose-400' : shot === 'miss' ? 'bg-slate-800' : 'hover:bg-cyan-400/30'}">
+                    ${shot === 'hit' ? '💥' : shot === 'miss' ? '•' : ''}
+                  </button>
+                `).join('')).join('')}
               </div>
+              <div class="text-[11px] font-bold text-emerald-300">Your Fleet Radar is Safe &amp; Hidden on Your Phone</div>
+            </div>
+          `;
+          return;
+        }
+
+        // 4. Color Clash 108 Phone Hand
+        if (msg.game === 'uno') {
+          const colStyle = UNO_STYLES[msg.activeColor] || UNO_STYLES.red;
+          stage.innerHTML = `
+            <div class="card-arcane rounded-3xl p-4 max-w-md mx-auto w-full animate-pop text-center">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold px-3 py-1 rounded-full ${colStyle.pill}">Color: ${colStyle.name}</span>
+                <span class="text-xs font-extrabold text-yellow-300">${msg.isMyTurn ? '⭐ YOUR TURN' : `${this.esc(msg.turnName)}'s Turn`}</span>
+              </div>
+
+              <div id="ph-wild-box" class="hidden mb-3 bg-black/50 p-2.5 rounded-2xl border border-yellow-400">
+                <div class="text-xs font-bold text-yellow-300 mb-1.5">Pick Wild Color:</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${UNO_COLORS.map(c => `<button onclick="hub.confirmPhoneWild('${c}')" class="btn-magic py-2 rounded-xl text-xs font-extrabold text-white ${UNO_STYLES[c].bg}">${UNO_STYLES[c].name}</button>`).join('')}
+                </div>
+              </div>
+
               ${msg.isMyTurn ? `
-                <button onclick="hub.sendPhoneAction({ action: 'draw' })" class="btn-magic w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-sm mb-3">
+                <button onclick="hub.sendPhoneAction({ action: 'draw' })" class="btn-magic mb-3 px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">
                   + Draw Card from Deck
                 </button>
               ` : ''}
+
               <div class="flex flex-wrap justify-center gap-2">
-                ${msg.hand.map((c, idx) => {
-                  const ok = msg.isMyTurn && (c.color === 'wild' || c.color === msg.activeColor || c.val === msg.topCard.val);
+                ${msg.myHand.map((card, i) => {
+                  const canPlay = msg.isMyTurn && (card.color === 'wild' || card.color === msg.activeColor || card.val === msg.topCard.val);
                   return `
-                    <button ${ok ? '' : 'disabled'} onclick="hub.sendPhoneAction({ action: 'play', cardIdx: ${idx}, chosenColor: 'red' })"
-                      class="uno-card w-16 ${colMap[c.color]} ${ok ? 'playable' : 'unplayable'} flex items-center justify-center font-arcade text-xl font-extrabold">
-                      ${c.val}
+                    <button ${canPlay ? `onclick="hub.tapPhoneUnoCard(${i}, '${card.color}')"` : 'disabled'}
+                      class="btn-magic w-16 h-24 rounded-xl border-2 border-white flex items-center justify-center font-arcade text-lg font-extrabold text-white ${UNO_STYLES[card.color].bg} ${canPlay ? '' : 'opacity-45'}">
+                      ${card.val}
                     </button>
                   `;
                 }).join('')}
@@ -2497,107 +2386,161 @@
           return;
         }
 
-        // 4. GRANDMASTER CHESS PHONE CONTROLLER
-        if (msg.gameId === 'chess') {
-          this._chessSel = null;
-          const renderPhoneBoard = () => {
-            stage.innerHTML = `
-              <div class="card-arcane rounded-3xl p-4 max-w-md mx-auto w-full animate-pop text-center">
-                ${headerBar}
-                <div class="text-sm font-extrabold mb-2 ${msg.isMyTurn ? 'text-yellow-300' : 'text-purple-200'}">
-                  ${msg.isMyTurn ? `Your Turn (${msg.side}) — Tap piece, then destination` : `Waiting for opponent...`}
-                </div>
-                <div class="w-full aspect-square grid grid-cols-8 grid-rows-8 rounded-xl overflow-hidden border-2 border-amber-400">
-                  ${msg.board.map((row, r) => row.map((cell, c) => {
-                    const isSel = this._chessSel && this._chessSel.r === r && this._chessSel.c === c;
-                    return `
-                      <button ${msg.isMyTurn ? '' : 'disabled'} onclick="hub.onPhoneChessTap(${r}, ${c})"
-                        class="flex items-center justify-center text-xl ${(r + c) % 2 === 0 ? 'bg-[#f0d9b5] text-slate-950' : 'bg-[#b58863] text-slate-950'} ${isSel ? 'ring-4 ring-yellow-400 z-10' : ''}">
-                        ${cell}
-                      </button>
-                    `;
-                  }).join('')).join('')}
-                </div>
-              </div>
-            `;
-          };
-          this.onPhoneChessTap = (r, c) => {
-            if (!this._chessSel) {
-              if (msg.board[r][c]) { this._chessSel = { r, c }; sfx.pop(); renderPhoneBoard(); }
-            } else {
-              if (this._chessSel.r !== r || this._chessSel.c !== c) {
-                this.sendPhoneAction({ fr: this._chessSel.r, fc: this._chessSel.c, tr: r, tc: c });
-              }
-              this._chessSel = null;
-            }
-          };
-          renderPhoneBoard();
-          return;
-        }
-
-        // 5. NAVAL STRIKE RADAR PHONE CONTROLLER
-        if (msg.gameId === 'battleship') {
+        // 5. Trivia Madness Phone Buzzer
+        if (msg.game === 'trivia') {
           stage.innerHTML = `
-            <div class="card-arcane rounded-3xl p-4 max-w-md mx-auto w-full animate-pop text-center">
-              ${headerBar}
-              <div class="text-sm font-extrabold mb-2 ${msg.isMyTurn ? 'text-yellow-300' : 'text-purple-200'}">
-                ${msg.isMyTurn ? '🎯 Tap Enemy Radar Square to Fire!' : '⏳ Enemy Aiming Salvo...'}
-              </div>
-              <div class="grid grid-cols-6 gap-1.5 max-w-[280px] mx-auto mb-3">
-                ${msg.enemyGrid.map((row, r) => row.map((cell, c) => `
-                  <button ${msg.isMyTurn && !cell.shot ? '' : 'disabled'} onclick="hub.sendPhoneAction({ r: ${r}, c: ${c} })"
-                    class="sea-cell rounded-lg flex items-center justify-center text-lg font-bold ${cell.hit ? 'bg-rose-500/40' : cell.shot ? 'bg-slate-800' : 'targetable'}">
-                    ${cell.hit ? '💥' : cell.shot ? '•' : ''}
-                  </button>
-                `).join('')).join('')}
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        // 6. NEON TIC-TAC-TOE PHONE CONTROLLER
-        if (msg.gameId === 'tictactoe') {
-          stage.innerHTML = `
-            <div class="card-arcane rounded-3xl p-5 max-w-md mx-auto w-full animate-pop text-center">
-              ${headerBar}
-              <div class="text-sm font-extrabold mb-3 ${msg.isMyTurn ? 'text-yellow-300' : 'text-purple-200'}">
-                ${msg.isMyTurn ? `Your Turn (${msg.mark})!` : 'Opponent’s Turn...'}
-              </div>
-              <div class="grid grid-cols-3 gap-2.5 aspect-square max-w-[270px] mx-auto">
-                ${msg.board.map((val, idx) => `
-                  <button ${msg.isMyTurn && !val ? '' : 'disabled'} onclick="hub.sendPhoneAction({ idx: ${idx} })"
-                    class="rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center font-arcade text-4xl font-extrabold ${val === 'X' ? 'text-cyan-300' : 'text-pink-400'}">
-                    ${val || ''}
+            <div class="card-arcane rounded-3xl p-5 max-w-md mx-auto w-full animate-pop">
+              <div class="text-xs font-extrabold text-cyan-300 mb-1">Question ${msg.qNum}/${msg.totalQ}</div>
+              <h3 class="font-arcade text-lg font-bold text-white mb-4">${this.esc(msg.question.q)}</h3>
+              <div class="space-y-2.5">
+                ${msg.question.opts.map((opt, idx) => `
+                  <button onclick="hub.sendPhoneAction({ choice: ${idx} }); hub.renderPhoneWaitingCard('Answer Locked In!', 'Watch the main screen for results...')"
+                    class="btn-magic w-full p-3.5 rounded-2xl bg-white/10 hover:bg-cyan-500/30 border border-white/20 text-left font-bold text-white flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl bg-yellow-400 text-slate-950 font-arcade font-extrabold flex items-center justify-center">${['A','B','C','D'][idx]}</span>
+                    <span>${this.esc(opt)}</span>
                   </button>
                 `).join('')}
               </div>
             </div>
           `;
+          return;
+        }
+
+        // 6. PartyBox 100 Phone Controller
+        if (msg.game === 'partybox') {
+          const rnd = msg.round;
+          if (rnd.type === 'mash') {
+            let taps = 0;
+            stage.innerHTML = `
+              <div class="card-arcane rounded-3xl p-6 max-w-sm mx-auto w-full animate-pop text-center">
+                <h3 class="font-arcade text-2xl font-bold text-yellow-300 mb-3">${this.esc(rnd.title)}</h3>
+                <div id="ph-mash-cnt" class="font-arcade text-4xl font-extrabold text-cyan-300 mb-4">0 TAPS</div>
+                <button id="ph-mash-btn" class="btn-magic w-full h-40 rounded-3xl bg-gradient-to-br from-pink-500 to-orange-500 font-arcade text-3xl font-extrabold text-white">
+                  MASH!! 🔥
+                </button>
+              </div>
+            `;
+            document.getElementById('ph-mash-btn').onclick = () => {
+              taps++;
+              sfx.pop();
+              const el = document.getElementById('ph-mash-cnt');
+              if (el) el.textContent = `${taps} TAPS`;
+            };
+            setTimeout(() => {
+              this.sendPhoneAction({ pts: Math.min(1000, taps * 30) });
+              this.renderPhoneWaitingCard(`Submitted ${taps} Taps!`, 'Waiting for other players...');
+            }, 5000);
+          } else if (rnd.type === 'bluff') {
+            stage.innerHTML = `
+              <div class="card-arcane rounded-3xl p-5 max-w-md mx-auto w-full animate-pop">
+                <h3 class="font-arcade text-xl font-bold text-yellow-300 mb-2">${this.esc(rnd.title)}</h3>
+                <p class="text-sm text-purple-200 mb-4">${this.esc(rnd.prompt)}</p>
+                <input id="ph-bluff-inp" type="text" maxlength="50" placeholder="Write a funny bluff..."
+                  class="w-full rounded-2xl bg-white/10 border-2 border-white/20 px-4 py-3 font-bold text-white mb-4" />
+                <button onclick="hub.sendPhoneAction({ pts: 650, text: document.getElementById('ph-bluff-inp').value }); hub.renderPhoneWaitingCard('Bluff Sent!', 'Look at the main screen!')"
+                  class="btn-magic w-full py-3.5 rounded-2xl bg-pink-500 text-white font-extrabold text-lg">
+                  Submit Bluff 🔒
+                </button>
+              </div>
+            `;
+          } else {
+            const start = performance.now();
+            stage.innerHTML = `
+              <div class="card-arcane rounded-3xl p-6 max-w-sm mx-auto w-full animate-pop text-center">
+                <h3 class="font-arcade text-2xl font-bold text-yellow-300 mb-2">${this.esc(rnd.title)}</h3>
+                <p class="text-xs text-purple-200 mb-5">${this.esc(rnd.prompt)}</p>
+                <button id="ph-sc-btn" class="btn-magic w-full py-5 rounded-2xl bg-emerald-400 text-slate-950 font-extrabold text-2xl">
+                  STOP AT 5.00s!
+                </button>
+              </div>
+            `;
+            document.getElementById('ph-sc-btn').onclick = () => {
+              const sec = (performance.now() - start) / 1000;
+              const pts = Math.max(150, Math.round(1000 - Math.abs(5.0 - sec) * 400));
+              this.sendPhoneAction({ pts });
+              this.renderPhoneWaitingCard(`Stopped at ${sec.toFixed(2)}s!`, `Scored ${pts} pts!`);
+            };
+          }
         }
       }
 
-      // =========================================================================
-      // SHARED UTILITIES
-      // =========================================================================
-      setWizardLine(txt) {
-        const el = document.getElementById('wizard-line');
-        if (el) el.textContent = txt;
+      renderPhoneChessBoard() {
+        const msg = this._phoneChessState;
+        if (!msg) return;
+        const sel = this._phoneChessSel;
+        const legalTargets = sel
+          ? msg.legalMoves.filter(m => m.from[0] === sel[0] && m.from[1] === sel[1]).map(m => `${m.to[0]},${m.to[1]}`)
+          : [];
+
+        const stage = document.getElementById('stage');
+        stage.innerHTML = `
+          <div class="card-arcane rounded-3xl p-4 max-w-sm mx-auto w-full animate-pop text-center">
+            <div class="text-xs font-extrabold uppercase text-amber-300 mb-1">
+              You are ${msg.mySide === 'w' ? '♔ White' : '♚ Black'}
+            </div>
+            <h3 class="font-arcade text-xl font-bold text-white mb-3">
+              ${msg.isMyTurn ? 'Tap a piece to move' : `Waiting for ${this.esc(msg.turnName)}...`}
+            </h3>
+            <div class="aspect-square grid grid-cols-8 grid-rows-8 rounded-xl overflow-hidden border-2 border-amber-400">
+              ${msg.board.map((row, r) => row.map((p, c) => {
+                const light = (r + c) % 2 === 0;
+                const isSel = sel && sel[0] === r && sel[1] === c;
+                const isTarget = legalTargets.includes(`${r},${c}`);
+                return `
+                  <button onclick="hub.tapPhoneChessSq(${r}, ${c})"
+                    class="flex items-center justify-center text-xl font-bold ${isSel ? 'bg-yellow-400 text-slate-950' : isTarget ? 'bg-emerald-400 text-slate-950' : light ? 'bg-[#f0d9b5] text-slate-950' : 'bg-[#b58863] text-slate-950'}">
+                    ${p ? CHESS_SYMBOLS[p] : isTarget ? '•' : ''}
+                  </button>
+                `;
+              }).join('')).join('')}
+            </div>
+          </div>
+        `;
       }
 
-      clearTimers() {
-        if (this.activeTimer) {
-          clearInterval(this.activeTimer);
-          clearTimeout(this.activeTimer);
-          this.activeTimer = null;
+      tapPhoneChessSq(r, c) {
+        const msg = this._phoneChessState;
+        if (!msg || !msg.isMyTurn) return;
+        const sel = this._phoneChessSel;
+        if (sel) {
+          const valid = msg.legalMoves.find(m => m.from[0] === sel[0] && m.from[1] === sel[1] && m.to[0] === r && m.to[1] === c);
+          if (valid) {
+            this.sendPhoneAction({ from: sel, to: [r, c] });
+            this._phoneChessSel = null;
+            return;
+          }
+        }
+        const piece = msg.board[r][c];
+        if (piece && piece[0] === msg.mySide) {
+          this._phoneChessSel = [r, c];
+          sfx.pop();
+        } else {
+          this._phoneChessSel = null;
+        }
+        this.renderPhoneChessBoard();
+      }
+
+      tapPhoneUnoCard(idx, color) {
+        if (color === 'wild') {
+          this._phWildIdx = idx;
+          document.getElementById('ph-wild-box')?.classList.remove('hidden');
+        } else {
+          this.sendPhoneAction({ action: 'play', cardIdx: idx });
         }
       }
 
-      toast(msg, classes = 'bg-indigo-600 border-indigo-400') {
+      confirmPhoneWild(color) {
+        if (this._phWildIdx === undefined || this._phWildIdx === null) return;
+        const idx = this._phWildIdx;
+        this._phWildIdx = null;
+        this.sendPhoneAction({ action: 'play', cardIdx: idx, chosenColor: color });
+      }
+
+      toast(msg, classes = 'bg-purple-700 border-purple-400') {
         const box = document.getElementById('toast-box');
         if (!box) return;
         const el = document.createElement('div');
-        el.className = `px-4 py-2.5 rounded-2xl border text-white font-bold text-xs sm:text-sm shadow-xl animate-pop text-center ${classes}`;
+        el.className = `px-4 py-2 rounded-2xl border text-white font-bold text-xs sm:text-sm shadow-xl animate-pop text-center ${classes}`;
         el.textContent = msg;
         box.appendChild(el);
         setTimeout(() => {
